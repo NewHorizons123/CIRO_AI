@@ -1,30 +1,53 @@
 {
   "expo": {
-    "name": "ciro-ai-rn",
-    "slug": "ciro-ai-rn",
+    "name": "CIRO AI",
+    "slug": "ciro-ai",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
-    "userInterfaceStyle": "light",
+    "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "splash": {
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#0a0a0f"
+    },
+    "extra": {
+      "geminiApiKey": "YOUR_GEMINI_API_KEY"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": false,
+      "bundleIdentifier": "com.ciroai.hackathon",
+      "infoPlist": {
+        "NSCameraUsageDescription": "CIRO AI uses the camera for flood hazard detection.",
+        "NSMicrophoneUsageDescription": "CIRO AI uses the microphone for voice SOS reporting."
+      }
     },
     "android": {
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
-        "backgroundColor": "#ffffff"
+        "backgroundColor": "#0a0a0f"
       },
-      "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false
+      "package": "com.ciroai.hackathon",
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.RECORD_AUDIO"
+      ]
     },
     "web": {
       "favicon": "./assets/favicon.png"
-    }
+    },
+    "plugins": [
+      "expo-camera",
+      "expo-av",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "CIRO AI accesses your photos to attach flood images to SOS reports.",
+          "cameraPermission": "CIRO AI uses the camera for flood photo SOS reporting."
+        }
+      ],
+      "expo-font"
+    ]
   }
 }

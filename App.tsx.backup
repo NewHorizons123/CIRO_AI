@@ -1,0 +1,61 @@
+import React from 'react';
+import { useFonts } from 'expo-font';
+import {
+  Orbitron_700Bold,
+} from '@expo-google-fonts/orbitron';
+import {
+  Inter_300Light,
+  Inter_400Regular,
+  Inter_500Medium,
+  Inter_600SemiBold,
+  Inter_700Bold,
+} from '@expo-google-fonts/inter';
+import {
+  JetBrainsMono_400Regular,
+  JetBrainsMono_500Medium,
+} from '@expo-google-fonts/jetbrains-mono';
+import { View, ActivityIndicator, StyleSheet } from 'react-native';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+import { StatusBar } from 'expo-status-bar';
+import { ThemeLanguageProvider } from './contexts/ThemeLanguageContext';
+import RootNavigator from './navigation/RootNavigator';
+import { colors } from './constants/colors';
+
+export default function App() {
+  const [fontsLoaded] = useFonts({
+    Orbitron_700Bold,
+    Inter_300Light,
+    Inter_400Regular,
+    Inter_500Medium,
+    Inter_600SemiBold,
+    Inter_700Bold,
+    JetBrainsMono_400Regular,
+    JetBrainsMono_500Medium,
+  });
+
+  if (!fontsLoaded) {
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator size="large" color={colors.emergencyBlue} />
+      </View>
+    );
+  }
+
+  return (
+    <SafeAreaProvider>
+      <ThemeLanguageProvider>
+        <StatusBar style="light" backgroundColor="transparent" translucent />
+        <RootNavigator />
+      </ThemeLanguageProvider>
+    </SafeAreaProvider>
+  );
+}
+
+const styles = StyleSheet.create({
+  loading: {
+    flex: 1,
+    backgroundColor: colors.bgDark,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+});
