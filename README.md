@@ -38,6 +38,50 @@ graph TD
 
 ---
 
+## 🚀 How to Run & Setup
+
+Follow these simple steps to set up and boot the **CIRO AI** mobile command center on your development environment:
+
+### 1. Prerequisites
+Ensure you have the following installed on your system:
+*   [Node.js](https://nodejs.org/) (LTS Version recommended)
+*   [Git](https://git-scm.com/)
+*   **For Physical Testing**: Download the **Expo Go** application on your iOS [App Store](https://apps.apple.com/app/expo-go/id984021570) or Android [Google Play Store](https://play.google.com/store/apps/details?id=host.exp.exponent).
+*   **For Simulator Testing**: Set up an Android Emulator via [Android Studio](https://developer.android.com/studio) or iOS Simulator via [Xcode](https://developer.apple.com/xcode/) (macOS only).
+
+### 2. Clone & Install Dependencies
+Navigate to the project root directory and install npm packages:
+```bash
+# Navigate to workspace
+cd "D:\Ciro Ai\ciro-ai-rn"
+
+# Install Metro bundles & React Native dependencies
+npm install
+```
+
+### 3. Configure Credentials
+Duplicate [.env.example](file:///d:/Ciro%20Ai/ciro-ai-rn/.env.example) and name it `.env` in the root folder, inserting your Google Gemini API Key:
+```env
+# Create .env file and set:
+EXPO_PUBLIC_GEMINI_API_KEY=AIzaSy...your_gemini_key_here
+```
+> [!NOTE]
+> Obtain a free key instantly from [Google AI Studio](https://aistudio.google.com/).
+
+### 4. Boot the Expo Dev Server
+Launch Metro and the Expo Bundler server:
+```bash
+npx expo start
+```
+
+### 5. Open on Simulator or Device
+Once the bundler boots, choose your preferred testing target:
+*   **Android Emulator**: Press `a` in the terminal to automatically boot and install CIRO AI.
+*   **iOS Simulator**: Press `i` in the terminal to run on Xcode's simulator.
+*   **Physical Mobile Device**: Open the camera (iOS) or **Expo Go** app (Android) and scan the **QR code** displayed in your terminal. Ensure your computer and phone are connected to the same Wi-Fi network!
+
+---
+
 ## 📋 Product Requirements & Implementation Blueprint
 
 The mobile transition is strictly governed by structured requirements and architectural checklists, ensuring clean porting from the web framework into a fully compiled React Native system.
