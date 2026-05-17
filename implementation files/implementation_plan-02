@@ -1,0 +1,56 @@
+# Implementation Plan - UI Fidelity Fixes
+
+The goal is to align the CIRO AI React Native mobile app with the web app's UI design, specifically focusing on gradients, animations, missing components, and navigation logic.
+
+## Proposed Changes
+
+### Global Fix — Background Gradient
+- **[MODIFY] [RootNavigator.tsx](file:///d:/Ciro%20Ai/ciro-ai-rn/navigation/RootNavigator.tsx)**
+    - Replace the outer `View` in `ScreenWrapper` with `LinearGradient` from `expo-linear-gradient` to create a subtle radial-style ambient effect.
+
+### Fix 1 — HomeDashboard.tsx
+- **[MODIFY] [HomeDashboard.tsx](file:///d:/Ciro%20Ai/ciro-ai-rn/screens/HomeDashboard.tsx)**
+    - Replace flat `sosCircle` background with a `LinearGradient`.
+    - Implement a shimmer animation on the AI Assistant card using `Animated.loop` and `translateX`.
+
+### Fix 2 — AICrisisAssistant.tsx
+- **[MODIFY] [AICrisisAssistant.tsx](file:///d:/Ciro%20Ai/ciro-ai-rn/screens/AICrisisAssistant.tsx)**
+    - Add "CIRO Intelligence" header block at the top.
+    - Move quick reply chips below messages (above the input bar).
+    - Set initial severity state to `'LOW'`.
+
+### Fix 3 — CrisisDetectionAnalysis.tsx
+- **[MODIFY] [CrisisDetectionAnalysis.tsx](file:///d:/Ciro%20Ai/ciro-ai-rn/screens/CrisisDetectionAnalysis.tsx)**
+    - Implement `YoloBox` helper component for L-shaped corner accents on bounding boxes.
+    - Add "Agent Workflow" strip at the bottom of the scroll view.
+
+### Fix 4 — YOLODetection.tsx
+- **[MODIFY] [YOLODetection.tsx](file:///d:/Ciro%20Ai/ciro-ai-rn/screens/YOLODetection.tsx)**
+    - Add `scanning` state and a toggle button in the HUD.
+    - Use `YoloBox` helper for bounding boxes with corner accents.
+    - Add a detection results HUD panel at the bottom, gated by the `scanning` state.
+
+### Fix 5 — LiveCrisisMap.tsx
+- **[MODIFY] [LiveCrisisMap.tsx](file:///d:/Ciro%20Ai/ciro-ai-rn/screens/LiveCrisisMap.tsx)**
+    - Add a "Flood Simulation" panel with play/stop controls and scenario status rows.
+
+### Fix 6 — EmergencyCommunication.tsx
+- **[MODIFY] [EmergencyCommunication.tsx](file:///d:/Ciro%20Ai/ciro-ai-rn/screens/EmergencyCommunication.tsx)**
+    - Implement an animated bottom underline indicator for the tab row using `Animated.Value` and `translateX`.
+
+### Fix 7 — Navigation (RootNavigator.tsx)
+- **[MODIFY] [RootNavigator.tsx](file:///d:/Ciro%20Ai/ciro-ai-rn/navigation/RootNavigator.tsx)**
+    - Track `currentRoute` using `useNavigationState` and pass it to `MenuModal` for active route highlighting.
+    - Change SOS tab navigation target to `'AIAssistant'`.
+
+## Verification Plan
+
+### Manual Verification
+- Verify the background gradient appears on all screens.
+- Check SOS button gradient and AI Assistant card shimmer on Home.
+- Confirm chat header and chip placement in AICrisisAssistant.
+- Verify corner accents on bounding boxes in CrisisDetectionAnalysis and YOLODetection.
+- Test scan toggle and detection panel in YOLODetection.
+- Test flood simulation panel in LiveCrisisMap.
+- Verify animated tab underline in EmergencyCommunication.
+- Confirm menu highlighting and SOS button navigation.

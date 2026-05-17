@@ -1,0 +1,41 @@
+# CIRO AI Updates Plan
+
+## Goal
+1. Fix the dark/light theme toggle so it dynamically changes the application's visual state.
+2. Fix the AI Assistant chat input overlapping with the floating tab bar (especially when the keyboard is open).
+3. Create a new `UserProfileScreen` for users to input age, medical conditions, and family info, and link it to the User profile icon in the top bar.
+
+## Proposed Changes
+
+### 1. Theme Toggle Fix
+> [!WARNING]
+> React Native doesn't have a single "global CSS" to invert colors. Changing the theme from Dark to Light requires updating text colors (`#fff` to `#000`) across all screens.
+> **Approach:** I will update the `ScreenWrapper` to dynamically swap the background gradient between Dark (`#0a1628`) and Light (`#f8fafc`). I will also update the `TopBar`, `MenuModal`, and the new `UserProfileScreen` to fully respect this theme. For the existing complex screens (like `CrisisDetection`), they use specialized dark styling (`glassCardDark`, `#fff` text) which might look low-contrast on a light background. I will ensure the global context properly passes `isDark` to allow incremental light-mode styling.
+
+### 2. Tab Bar Overlap Fix (Keyboard)
+The reason the AI Assistant input bar is being overlapped is because on Android, when the keyboard opens, the `FloatingTabBar` (which is pinned to the bottom of the screen) moves UP with the keyboard, covering the chat input.
+**Approach:** 
+- In `RootNavigator.tsx`, I will implement a `Keyboard` event listener (`keyboardDidShow` / `keyboardDidHide`).
+- The `FloatingTabBar` will automatically hide itself (slide down/fade out) whenever the user opens the keyboard, and reappear when the keyboard closes.
+- This will completely free up the bottom of the screen for the AI chat input.
+
+### 3. User Profile Screen
+#### [NEW] `screens/UserProfileScreen.tsx`
+- A premium, glass-styled form screen allowing the user to enter:
+  - Age & Blood Type
+  - Pre-existing Medical Conditions / Diseases
+  - Emergency Family Contacts
+- This data will be maintained in a local state form (ready to be hooked up to your backend later) and will dynamically support Light/Dark mode.
+
+#### [MODIFY] `navigation/AppShell.tsx`
+- Update the `User` icon `TouchableOpacity` to trigger a navigation event to the new `UserProfile` route.
+
+#### [MODIFY] `navigation/RootNavigator.tsx`
+- Register `UserProfile` in the `Stack.Navigator`.
+
+## User Review Required
+Please review the plan. Specifically:
+1. Is dynamically hiding the bottom tab bar when the keyboard is open acceptable for the chat screen?
+2. Are you okay with the Light theme rolling out incrementally? (I will ensure the background, top bar, menu, and new profile screen fully support Light mode, but highly custom maps/radars might retain their dark-mode styling until fully rewritten).
+
+Let me know if you approve this approach!

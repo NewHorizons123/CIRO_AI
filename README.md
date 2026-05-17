@@ -38,6 +38,25 @@ graph TD
 
 ---
 
+## 📋 Product Requirements & Implementation Blueprint
+
+The mobile transition is strictly governed by structured requirements and architectural checklists, ensuring clean porting from the web framework into a fully compiled React Native system.
+
+### 1. **Migration Blueprint ([docs/implementation_plan.md](file:///d:/Ciro%20Ai/ciro-ai-rn/docs/implementation_plan.md))**
+An in-depth, itemized technical checklist that establishes exact functional parity for the following modules:
+*   **Quick Actions Router**: Ensures that each emergency button maps to a dedicated, context-appropriate route without overlap.
+*   **Pure SVG Map Layering**: Replaces browser-heavy map dependencies with custom-rendered vector assets using `react-native-svg`.
+*   **Bilingual Localization Key Registry**: Details the 24 essential translation mappings for both English and Urdu.
+*   **AI severity HUD parameters**: Captures custom prompt injection logic based on real-time user chat inputs.
+
+### 2. **Product Requirements Document (PRD)**
+Defines the core operational objectives for Pakistani field operations:
+*   **Offline Dispatch Resilience**: Simulated satellite telemetry channels for local emergency notification when cell networks fail.
+*   **Dynamic Localization**: Real-time context adaptation across Urdu and English, tailoring crisis response workflows for diverse community groups.
+*   **Tactical Reliability**: Highly visible, color-coded HUD badges ensuring readable telemetry under extreme environmental conditions.
+
+---
+
 ## 📁 Technical Directory & File Structure
 
 ```
@@ -73,6 +92,9 @@ ciro-ai-rn/
     ├── YOLODetection.tsx            # Real-time expo-camera scanning displaying live SVG hazard bounding overlays.
     ├── CrisisDetectionAnalysis.tsx  # Chronological distributed agent log timeline with visual confidence HUDs.
     └── MultiAgentOrchestration.tsx  # Interactive multi-agent pipeline displaying active status rings and raw JSON output.
+│
+└── docs/
+    └── implementation_plan.md       # Product requirements & structural migration checklist blueprint.
 ```
 
 ---

@@ -1,0 +1,59 @@
+# Add Auth Flow, Update Gemini API Key, and Fix UI Layout Issues
+
+This implementation plan details the steps to fulfill your request: integrating simple local authentication, updating API key management, and ensuring UI layout parity across all screens.
+
+## Proposed Changes
+
+### 1. Configuration & API Key Setup
+#### [MODIFY] `app.json`
+- Ensure `geminiApiKey` is stored within the `extra` block, replacing the actual key with the placeholder `"YOUR_GEMINI_API_KEY"` as requested.
+
+#### [MODIFY] `services/gemini.ts`
+- Import `Constants` from `expo-constants`.
+- Initialize `API_KEY` using `Constants.expoConfig?.extra?.geminiApiKey ?? ''` instead of `process.env`.
+- Remove any references to `process.env.GEMINI_API_KEY`.
+
+### 2. Auth Screens
+#### [NEW] `screens/LoginScreen.tsx`
+- Build a dark gradient background (`#0a1628` → `#0a0a0f`).
+- Include the CIRO AI logo (Orbitron) and tagline ("Crisis Intelligence & Response Orchestrator").
+- Implement Email and Password fields using the `glassCard` styling (`backgroundColor: 'rgba(255,255,255,0.05)'`, `borderColor: 'rgba(255,255,255,0.1)'`).
+- Add "Login" (primary), "Sign Up" (link), and "Continue as Guest" (dimmed) buttons.
+- Accepts `onLogin` and navigation props to switch to Signup.
+
+#### [NEW] `screens/SignupScreen.tsx`
+- Use the same dark gradient and logo.
+- Implement Name, Email, Password, and Confirm Password fields.
+- Add "Create Account", "Already have an account? Login", and a top-left back button.
+- Accepts `onLogin` and navigation props.
+
+### 3. Application State & Navigation
+#### [MODIFY] `App.tsx`
+- Add `isLoggedIn` and `authView` ('login' | 'signup') state.
+- Conditionally render either `RootNavigator` or the Auth screens based on `isLoggedIn`.
+- Pass `onLogout={() => setIsLoggedIn(false)}` down to `RootNavigator`.
+- Pass `onLogin={() => setIsLoggedIn(true)}` to `LoginScreen` and `SignupScreen`.
+
+#### [MODIFY] `navigation/RootNavigator.tsx`
+- Update `RootNavigator` and `AppInner` to accept the `onLogout` prop.
+- Pass `onLogout` down through `AppInner` to `ScreenWrapper` to reach `AppShell`.
+
+#### [MODIFY] `navigation/AppShell.tsx`
+- Update `MenuModalProps` to accept `onLogout`.
+- Add a "Logout" action button inside the `MenuModal` (in the footer/menu grid).
+
+### 4. UI Fixes (Across All Screens)
+- **Bottom Tab Overlap**: Ensure all `ScrollView` or `FlatList` components have at least `paddingBottom: 100` so content clears the floating tab bar. Specific screens like `AICrisisAssistant.tsx` currently have `paddingBottom: 16` and will be updated.
+- **Top Bar Overlap**: Validate that `ScreenWrapper` applies `marginTop: topBarHeight` (already confirmed active in `RootNavigator.tsx`), and verify all screens don't have overlapping content.
+- **Text Overflow**: Apply `flexWrap: 'wrap'` and ensure proper font sizing to text elements that might overflow on smaller screens (e.g., weather banners, long labels).
+- **Glass Card Consistency**: Ensure all custom cards using glass aesthetic properly implement `backgroundColor: 'rgba(255,255,255,0.05)'` and `borderColor: 'rgba(255,255,255,0.1)'`.
+
+## User Review Required
+> [!IMPORTANT]
+> The auth flow will be local-only (using React `useState`), meaning the session resets when the app is restarted. No real backend is integrated.
+> 
+> Please review the plan above and provide approval to proceed with execution.
+
+## Verification Plan
+- Run `npx tsc --noEmit` to confirm no type errors were introduced.
+- Verify that `App.tsx` conditionally manages the auth state.
