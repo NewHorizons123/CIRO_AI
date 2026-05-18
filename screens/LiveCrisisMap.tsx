@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, ScrollView,
 } from 'react-native';
@@ -10,6 +10,10 @@ import {
 import { colors } from '../constants/colors';
 import { glassCard, glassCardDark } from '../constants/styles';
 import { useUserContext } from '../contexts/UserContext';
+import { MAPS_KEY } from '../services/api';
+
+// NOTE: The Google Maps API key is fully imported as MAPS_KEY for future integration with react-native-maps.
+// For now, the app maintains the lightweight SVG vector coordinate map to conserve bandwidth in remote disaster zones.
 
 // CORRECTION 2: SVG map using react-native-svg, background #0f2027, no react-native-maps
 const layers = [
@@ -29,6 +33,10 @@ export default function LiveCrisisMap() {
   const { profile } = useUserContext();
   const [activeLayers, setActiveLayers] = useState<string[]>(['Flood Zones', 'Rescue Routes', 'Blocked Roads', 'Assets']);
   const [isSimulating, setIsSimulating] = useState(false);
+
+  useEffect(() => {
+    console.log('Maps API ready:', MAPS_KEY ? 'YES' : 'NO');
+  }, []);
 
   const toggleLayer = (name: string) => {
     setActiveLayers(prev =>

@@ -182,7 +182,7 @@ export default function AICrisisAssistant() {
             <View style={styles.avatarAI}><Bot size={16} color="#fff" /></View>
             <View style={[styles.bubble, styles.bubbleAI, { flexDirection: 'row', gap: 4, paddingVertical: 14 }]}>
               {[dot1, dot2, dot3].map((d, i) => (
-                <Animated.View key={i} style={[styles.typingDot, { transform: [{ translateY: d }] }]} />
+                <Animated.View key={i} style={[styles.typingDot, { transform: [{ translateY: d }], backgroundColor: severityColor }]} />
               ))}
             </View>
           </View>
@@ -213,7 +213,7 @@ export default function AICrisisAssistant() {
               placeholderTextColor={chatSubText}
               onSubmitEditing={handleSend}
               returnKeyType="send"
-              textAlign={lang === 'ur' ? 'right' : 'left'}
+              textAlign={lang !== 'en' ? 'right' : 'left'}
             />
             <TouchableOpacity onPress={handleSend} disabled={!input.trim()} style={[styles.sendBtn, !input.trim() && { opacity: 0.4 }]}>
               <Send size={18} color="#fff" />

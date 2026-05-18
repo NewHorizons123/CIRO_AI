@@ -10,6 +10,7 @@ import { useThemeLanguage } from '../contexts/ThemeLanguageContext';
 import { colors, getThemeColors } from '../constants/colors';
 import { glassCard } from '../constants/styles';
 import { useNavigation } from '@react-navigation/native';
+import { PAKISTAN_CITIES } from './HomeDashboard';
 
 export default function UserProfileScreen() {
   const { profile, updateProfile } = useUserContext();
@@ -18,6 +19,12 @@ export default function UserProfileScreen() {
 
   const [form, setForm] = useState(profile);
   const [isSaving, setIsSaving] = useState(false);
+
+  const activeCity = profile.city || 'Sukkur';
+  const cityKey = Object.keys(PAKISTAN_CITIES).find(
+    k => k.toLowerCase() === activeCity.toLowerCase().trim()
+  ) || 'Sukkur';
+  const coords = PAKISTAN_CITIES[cityKey] || { lat: 27.7244, lng: 68.8475 };
   const [isNotifying, setIsNotifying] = useState(false);
   const [notifyStep, setNotifyStep] = useState(0);
 
@@ -106,7 +113,7 @@ export default function UserProfileScreen() {
                   📡 Connecting emergency satellite gateway... {notifyStep > 0 && '✅'}
                 </Text>
                 <Text style={[styles.stepText, { color: notifyStep >= 1 ? tc.text : tc.fadedText }]}>
-                  📍 Appending GPS: 27.3452, 68.9921... {notifyStep > 1 && '✅'}
+                  📍 Appending GPS: {coords.lat.toFixed(4)}, {coords.lng.toFixed(4)}... {notifyStep > 1 && '✅'}
                 </Text>
                 <Text style={[styles.stepText, { color: notifyStep >= 2 ? tc.text : tc.fadedText }]}>
                   ⚕️ Encrypting medical conditions ({form.medicalConditions || 'None listed'})... {notifyStep > 2 && '✅'}

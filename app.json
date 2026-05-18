@@ -13,7 +13,9 @@
       "backgroundColor": "#0a0a0f"
     },
     "extra": {
-      "geminiApiKey": "YOUR_GEMINI_API_KEY"
+      "geminiApiKey": "YOUR_GEMINI_API_KEY",
+      "googleMapsKey": "AIzaSyDhnXUJvBHmST0v0nWBzO1JXXC_k4-DFZY",
+      "weatherApiKey": "cc8f6fa435b74c5e108178cbc2584171"
     },
     "ios": {
       "supportsTablet": false,
@@ -24,6 +26,11 @@
       }
     },
     "android": {
+      "config": {
+        "googleMaps": {
+          "apiKey": "AIzaSyDhnXUJvBHmST0v0nWBzO1JXXC_k4-DFZY"
+        }
+      },
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#0a0a0f"

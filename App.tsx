@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useFonts } from 'expo-font';
 import {
   Orbitron_700Bold,
@@ -24,8 +25,10 @@ import { colors } from './constants/colors';
 
 import LoginScreen from './screens/LoginScreen';
 import SignupScreen from './screens/SignupScreen';
+import SplashScreen from './screens/SplashScreen';
 
 export default function App() {
+  const [showSplash, setShowSplash] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [authView, setAuthView] = useState<'login' | 'signup'>('login');
   
@@ -48,6 +51,10 @@ export default function App() {
     );
   }
 
+  if (showSplash) {
+    return <SplashScreen onFinish={() => setShowSplash(false)} />;
+  }
+
   // Simple mock navigation for auth screens
   const authNavigation = {
     navigate: (screen: string) => setAuthView(screen.toLowerCase() as any),
@@ -55,22 +62,24 @@ export default function App() {
   };
 
   return (
-    <SafeAreaProvider>
-      <ThemeLanguageProvider>
-        <UserProvider>
-          <StatusBar style="light" backgroundColor="transparent" translucent />
-          {!isLoggedIn ? (
-            authView === 'login' ? (
-              <LoginScreen onLogin={() => setIsLoggedIn(true)} navigation={authNavigation} />
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <ThemeLanguageProvider>
+          <UserProvider>
+            <StatusBar style="light" backgroundColor="transparent" translucent />
+            {!isLoggedIn ? (
+              authView === 'login' ? (
+                <LoginScreen onLogin={() => setIsLoggedIn(true)} navigation={authNavigation} />
+              ) : (
+                <SignupScreen onLogin={() => setIsLoggedIn(true)} navigation={authNavigation} />
+              )
             ) : (
-              <SignupScreen onLogin={() => setIsLoggedIn(true)} navigation={authNavigation} />
-            )
-          ) : (
-            <RootNavigator onLogout={() => setIsLoggedIn(false)} />
-          )}
-        </UserProvider>
-      </ThemeLanguageProvider>
-    </SafeAreaProvider>
+              <RootNavigator onLogout={() => setIsLoggedIn(false)} />
+            )}
+          </UserProvider>
+        </ThemeLanguageProvider>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
   );
 }
 

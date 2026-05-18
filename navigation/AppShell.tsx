@@ -8,7 +8,7 @@ import { useNavigation } from '@react-navigation/native';
 import {
   Shield, Bot, AlertTriangle, Radio, Camera,
   Users, User, Cpu, Map as MapIcon, Menu, ChevronLeft,
-  Sun, Moon, Globe, X,
+  Sun, Moon, Globe, X, Check,
 } from 'lucide-react-native';
 import Animated, {
   useSharedValue, withTiming, useAnimatedStyle, withRepeat,
@@ -23,11 +23,21 @@ interface TopBarProps {
   canGoBack?: boolean;
 }
 
+const LANGUAGES_LIST = [
+  { code: 'en', name: 'English', native: 'English' },
+  { code: 'ur', name: 'Urdu', native: 'اردو' },
+  { code: 'sd', name: 'Sindhi', native: 'سنڌي' },
+  { code: 'pa', name: 'Punjabi', native: 'پنجابی' },
+  { code: 'ps', name: 'Pashto', native: 'پښتو' },
+  { code: 'skr', name: 'Siraiki', native: 'سرائیکی' },
+] as const;
+
 export function TopBar({ onMenuOpen, canGoBack }: TopBarProps) {
   const insets = useSafeAreaInsets();
   const navigation = useNavigation<any>();
-  const { theme, toggleTheme, lang, setLang, t } = useThemeLanguage();
+  const { theme, toggleTheme, lang, setLang } = useThemeLanguage();
   const isDark = theme === 'dark';
+  const [langModalVisible, setLangModalVisible] = useState(false);
 
   return (
     <BlurView
@@ -57,11 +67,11 @@ export function TopBar({ onMenuOpen, canGoBack }: TopBarProps) {
       <View style={styles.topBarRight}>
         <TouchableOpacity
           style={styles.iconBtn}
-          onPress={() => setLang(lang === 'en' ? 'ur' : 'en')}
+          onPress={() => setLangModalVisible(true)}
         >
           <Globe size={18} color={isDark ? '#fff' : '#000'} />
           <Text style={[styles.langLabel, { color: isDark ? '#fff' : '#000' }]}>
-            {lang === 'en' ? 'UR' : 'EN'}
+            {lang.toUpperCase()}
           </Text>
         </TouchableOpacity>
         
@@ -80,6 +90,54 @@ export function TopBar({ onMenuOpen, canGoBack }: TopBarProps) {
           <Menu size={22} color={isDark ? '#fff' : '#000'} />
         </TouchableOpacity>
       </View>
+
+      {/* Language Selection Bottom Sheet / Modal */}
+      <Modal
+        visible={langModalVisible}
+        animationType="slide"
+        transparent
+        statusBarTranslucent
+        onRequestClose={() => setLangModalVisible(false)}
+      >
+        <Pressable style={styles.langModalOverlay} onPress={() => setLangModalVisible(false)}>
+          <View style={styles.langModalContent}>
+            <View style={styles.langModalHeader}>
+              <Text style={styles.langModalTitle}>SELECT LANGUAGE</Text>
+              <TouchableOpacity onPress={() => setLangModalVisible(false)} style={styles.langCloseBtn}>
+                <X size={24} color="#fff" />
+              </TouchableOpacity>
+            </View>
+
+            <ScrollView contentContainerStyle={styles.langModalGrid} showsVerticalScrollIndicator={false}>
+              {LANGUAGES_LIST.map((item) => {
+                const isActive = lang === item.code;
+                return (
+                  <TouchableOpacity
+                    key={item.code}
+                    style={[
+                      styles.langCard,
+                      isActive ? styles.langCardActive : styles.langCardInactive
+                    ]}
+                    onPress={() => {
+                      setLang(item.code);
+                      setLangModalVisible(false);
+                    }}
+                    activeOpacity={0.7}
+                  >
+                    <View style={styles.langCardHeader}>
+                      <Text style={[styles.langNativeName, isActive && { color: colors.emergencyBlue }]}>
+                        {item.native}
+                      </Text>
+                      {isActive ? <Check size={16} color={colors.emergencyBlue} /> : null}
+                    </View>
+                    <Text style={styles.langEnglishName}>{item.name}</Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </ScrollView>
+          </View>
+        </Pressable>
+      </Modal>
     </BlurView>
   );
 }
@@ -286,5 +344,75 @@ const styles = StyleSheet.create({
     marginTop: 4,
     textTransform: 'uppercase',
     letterSpacing: 2,
+  },
+  // Language Modal styles
+  langModalOverlay: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(5, 10, 20, 0.4)',
+  },
+  langModalContent: {
+    backgroundColor: 'rgba(10, 22, 40, 0.98)',
+    borderTopLeftRadius: 32,
+    borderTopRightRadius: 32,
+    paddingHorizontal: 20,
+    paddingTop: 24,
+    paddingBottom: 40,
+    borderTopWidth: 1,
+    borderTopColor: 'rgba(255,255,255,0.15)',
+    maxHeight: '80%',
+  },
+  langModalHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 20,
+  },
+  langModalTitle: {
+    fontFamily: 'Orbitron_700Bold',
+    fontSize: 14,
+    color: '#fff',
+    letterSpacing: 2,
+  },
+  langCloseBtn: {
+    padding: 8,
+  },
+  langModalGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 12,
+    paddingBottom: 20,
+    justifyContent: 'space-between',
+  },
+  langCard: {
+    width: '48%',
+    padding: 16,
+    borderRadius: 20,
+    borderWidth: 1,
+    gap: 4,
+  },
+  langCardActive: {
+    backgroundColor: 'rgba(0, 122, 255, 0.12)',
+    borderColor: 'rgba(0, 122, 255, 0.4)',
+  },
+  langCardInactive: {
+    backgroundColor: 'rgba(255,255,255,0.05)',
+    borderColor: 'rgba(255,255,255,0.1)',
+  },
+  langCardHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+  langNativeName: {
+    color: '#fff',
+    fontSize: 14,
+    fontWeight: '700',
+    fontFamily: 'Inter_400Regular',
+  },
+  langEnglishName: {
+    color: 'rgba(255,255,255,0.4)',
+    fontSize: 11,
+    fontFamily: 'Inter_400Regular',
   },
 });

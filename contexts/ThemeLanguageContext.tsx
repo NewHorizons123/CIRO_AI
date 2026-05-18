@@ -2,7 +2,7 @@ import React, { createContext, useContext, useState, ReactNode } from 'react';
 import { I18nManager } from 'react-native';
 
 type Theme = 'dark' | 'light';
-type Language = 'en' | 'ur';
+type Language = 'en' | 'ur' | 'sd' | 'pa' | 'ps' | 'skr';
 
 interface ThemeLanguageContextType {
   theme: Theme;
@@ -14,7 +14,7 @@ interface ThemeLanguageContextType {
 
 const ThemeLanguageContext = createContext<ThemeLanguageContextType | undefined>(undefined);
 
-// All translation keys preserved from web source — including the 2 most commonly forgotten
+// All translation keys preserved and expanded for 6 languages
 const translations: Record<Language, Record<string, string>> = {
   en: {
     dashboard: 'Dashboard',
@@ -42,6 +42,11 @@ const translations: Record<Language, Record<string, string>> = {
     live_updates: 'LIVE UPDATES',
     ai_initial_message: 'Salam, I am CIRO. I am here to help you during this flood emergency. Are you in a safe place?',
     chat_placeholder: 'Emergency message...',
+    fm_radio: 'FM Radio',
+    active_station: 'Active Station',
+    static_noise: 'Static Noise',
+    emergency_broadcast: 'Emergency Broadcast',
+    critical_override: 'EMERGENCY OVERRIDE ACTIVE',
   },
   ur: {
     dashboard: 'ڈیش بورڈ',
@@ -53,7 +58,7 @@ const translations: Record<Language, Record<string, string>> = {
     rescue_map: 'امدادی نقشہ',
     ai_agents: 'اے آئی ایجنٹس',
     communication: 'مواصلات',
-    system_menu: 'سسٹم مینو',
+    system_menu: 'سستم مینو',
     one_tap_rescue: 'ایک وقت میں امداد',
     active_weather_alert: 'موسم کی وارننگ',
     regional_risk: 'علاقائی خطرہ',
@@ -69,6 +74,139 @@ const translations: Record<Language, Record<string, string>> = {
     live_updates: 'تازہ ترین خبریں',
     ai_initial_message: 'سلام، میں کلرو ہوں۔ میں یہاں سیلاب کی ہنگامی صورتحال میں آپ کی مدد کے لیے موجود ہوں۔ کیا آپ کسی محفوظ جگہ پر ہیں؟',
     chat_placeholder: 'پیغام لکھیں...',
+    fm_radio: 'ایف ایم ریڈیو',
+    active_station: 'فعال اسٹیشن',
+    static_noise: 'اسٹیٹک شور',
+    emergency_broadcast: 'ہنگامی نشریات',
+    critical_override: 'ہنگامی اوور رائیڈ فعال ہے',
+  },
+  sd: {
+    dashboard: 'ڊيش بورڊ',
+    sos: 'ايس او ايس',
+    ai_assistant: 'اي آءِ مددگار',
+    crisis_analysis: 'بحران جو تجزيو',
+    rural_sos: 'ٻهراڙي مدد',
+    live_detection: 'لائيو سڃاڻپ',
+    rescue_map: 'امدادي نقشو',
+    ai_agents: 'اي آءِ ايجنٽ',
+    communication: 'رابطو',
+    system_menu: 'سسٽم مينيو',
+    one_tap_rescue: 'هڪ ٽيپ امداد',
+    active_weather_alert: 'موسم جي وارننگ',
+    regional_risk: 'علاقائي خطرو',
+    rescue_status: 'امدادي صورتحال',
+    report_flood: 'ٻوڏ جي خبر ڏيو',
+    share_location: 'مقام شيئر ڪريو',
+    request_boat: 'ٻيڙي جي درخواست ڪريو',
+    notify_family: 'خاندان کي آگاهه ڪريو',
+    emergency_guide: 'هنگامي گائيڊ',
+    critical: 'انتشار',
+    active: 'فعال',
+    operational: 'ڪم ڪري رهيو آهي',
+    live_updates: 'تازو خبرون',
+    ai_initial_message: 'سلام، مان سيرو آهيان. مان هتي ٻوڏ جي هنگامي صورتحال ۾ توهان جي مدد لاء آهيان. ڇا توهان محفوظ جڳهه تي آهيو؟',
+    chat_placeholder: 'پيغام لکو...',
+    fm_radio: 'ايف ايم ريڊيو',
+    active_station: 'فعال اسٽيشن',
+    static_noise: 'اسٽيٽڪ شور',
+    emergency_broadcast: 'هنگامي نشريات',
+    critical_override: 'هنگامي اوور رائيد فعال آهي',
+  },
+  pa: {
+    dashboard: 'ڈیش بورڈ',
+    sos: 'ایس او ایس',
+    ai_assistant: 'اے آئی مددگار',
+    crisis_analysis: 'بحران دا تجزیہ',
+    rural_sos: 'پینڈو مدد',
+    live_detection: 'لائیو لبھنا',
+    rescue_map: 'امدادی نقشہ',
+    ai_agents: 'اے آئی ایجنٹ',
+    communication: 'رابطہ',
+    system_menu: 'سسٹم مینو',
+    one_tap_rescue: 'اک ٹیپ امداد',
+    active_weather_alert: 'موسم دی وارننگ',
+    regional_risk: 'علاقائی خطرہ',
+    rescue_status: 'امدادی حالت',
+    report_flood: 'ہڑھ دی اطلاع دیو',
+    share_location: 'تھاں شیئر کرو',
+    request_boat: 'بیڑی دی درخواست کرو',
+    notify_family: 'ٹبر نوں دسو',
+    emergency_guide: 'ہنگامی گائیڈ',
+    critical: 'بہت نازک',
+    active: 'فعال',
+    operational: 'چالو ہے',
+    live_updates: 'تازہ خبراں',
+    ai_initial_message: 'سلام، میں ہیرو واں۔ میں ایتھے ہڑھ دی ہنگامی حالت وچ تواڈی مدد لئی واں۔ کی تسیں محفوظ تھاں تے او؟',
+    chat_placeholder: 'سنیہا لکھو...',
+    fm_radio: 'ایف ایم ریڈیو',
+    active_station: 'فعال اسٹیشن',
+    static_noise: 'اسٹیٹک شور',
+    emergency_broadcast: 'ہنگامی خبراں',
+    critical_override: 'ہنگامی اوور رائیڈ چالو ہے',
+  },
+  ps: {
+    dashboard: 'ډیش بورډ',
+    sos: 'ایس او ایس',
+    ai_assistant: 'ای آی مرستندوی',
+    crisis_analysis: 'د بحران تحلیل',
+    rural_sos: 'د کلي مرسته',
+    live_detection: 'ژوندۍ موندنه',
+    rescue_map: 'د ژغورنې نقشه',
+    ai_agents: 'ای آی استازي',
+    communication: 'اړیکه',
+    system_menu: 'سیسټم مینو',
+    one_tap_rescue: 'یو ټپ ژغورنه',
+    active_weather_alert: 'د هوا خبرداری',
+    regional_risk: 'سیمه ایز خطر',
+    rescue_status: 'د ژغورنې حالت',
+    report_flood: 'د سیلاب راپور ورکړئ',
+    share_location: 'ځای شریک کړئ',
+    request_boat: 'د کښتۍ غوښتنه وکړئ',
+    notify_family: 'کورنۍ خبر کړئ',
+    emergency_guide: 'د بیړني حالت لارښود',
+    critical: 'خورا نازک',
+    active: 'فعال',
+    operational: 'فعال دی',
+    live_updates: 'تازه خبرونه',
+    ai_initial_message: 'سلام، زه سیرو یم. زه دلته د سیلاب په بیړني حالت کې ستاسو د مرستې لپاره یم. ایا تاسو په خوندي ځای کې یاست؟',
+    chat_placeholder: 'پیغام ولیکئ...',
+    fm_radio: 'ایف ایم راډیو',
+    active_station: 'فعال سټیشن',
+    static_noise: 'اسټیټک شور',
+    emergency_broadcast: 'بیړنۍ خپرونه',
+    critical_override: 'بیړنی اوور رایډ فعال دی',
+  },
+  skr: {
+    dashboard: 'ڈیش بورڈ',
+    sos: 'ایس او ایس',
+    ai_assistant: 'اے آئی بیلی',
+    crisis_analysis: 'بحران دا تجزیہ',
+    rural_sos: 'روہی مدد',
+    live_detection: 'لائیو گولا سنبھال',
+    rescue_map: 'امدادی نقشہ',
+    ai_agents: 'اے آئی ایجنٹ',
+    communication: 'گالھ مہاڑ',
+    system_menu: 'سسٹم مینو',
+    one_tap_rescue: 'ہک ٹپی بچاؤ',
+    active_weather_alert: 'موسم دی دڑکی',
+    regional_risk: 'علاقائی خطرہ',
+    rescue_status: 'امدادی حال',
+    report_flood: 'بوڈ دی خبر ڈیو',
+    share_location: 'تھاں دسو',
+    request_boat: 'بیڑی دی عرضی پاو',
+    notify_family: 'گھر والیاں کوں دسو',
+    emergency_guide: 'سوجھلا راہنما',
+    critical: 'ڈھیر اوکھا',
+    active: 'کم کار وچ',
+    operational: 'چلدا پئے',
+    live_updates: 'تازہ خبراں',
+    ai_initial_message: 'سلام، میں سیرو ہاں۔ میں ایتھاں ہڑھ دی تنگی اچ تواڈی مدد کیتے ہاں۔ کیا تسیں بچی ہوئی تھاں تے او؟',
+    chat_placeholder: 'سنیہا لکھو...',
+    fm_radio: 'ایف ایم ریڈیو',
+    active_station: 'فعال اسٹیشن',
+    static_noise: 'اسٹیٹک شور',
+    emergency_broadcast: 'ہنگامی خبراں',
+    critical_override: 'ہنگامی اوور رائیڈ چالو ہے',
   },
 };
 
@@ -80,8 +218,8 @@ export function ThemeLanguageProvider({ children }: { children: ReactNode }) {
 
   const setLang = (l: Language) => {
     setLangState(l);
-    // Set RTL for Urdu
-    if (l === 'ur') {
+    // Set RTL for all local languages written in Arabic/Perso-Arabic script
+    if (l !== 'en') {
       I18nManager.forceRTL(true);
     } else {
       I18nManager.forceRTL(false);

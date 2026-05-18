@@ -9,7 +9,7 @@ const ai = new GoogleGenAI({ apiKey: API_KEY });
 export const getGeminiResponse = async (prompt: string, systemInstruction?: string): Promise<string> => {
   try {
     const response = await ai.models.generateContent({
-      model: 'gemini-3-flash-preview',
+      model: 'gemini-2.5-flash',
       contents: prompt,
       config: {
         systemInstruction,
@@ -41,7 +41,10 @@ When responding to Roman Urdu like "Mein flood mein phans gaya hon", acknowledge
     if (profile.name) base += `- Name: ${profile.name}\n`;
     if (profile.age) base += `- Age: ${profile.age}\n`;
     if (profile.bloodType) base += `- Blood Type: ${profile.bloodType}\n`;
-    if (profile.medicalConditions) base += `- Medical Conditions: ${profile.medicalConditions}\n`;
+    if (profile.medicalConditions) {
+      base += `- Medical Conditions: ${profile.medicalConditions}\n`;
+      base += `\n[CRITICAL CONTEXT]: The user has ${profile.medicalConditions}. Adapt survival/evacuation procedures to prioritize health preservation.\n`;
+    }
     if (profile.familyContacts) base += `- Emergency Contacts: ${profile.familyContacts}\n`;
     base += `\nPlease proactively consider this medical and personal context in your emergency advice. Ensure treatments or instructions do not conflict with their medical conditions.`;
   } else {
