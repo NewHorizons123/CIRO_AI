@@ -15,7 +15,10 @@
     "extra": {
       "geminiApiKey": "YOUR_GEMINI_API_KEY",
       "googleMapsKey": "AIzaSyDhnXUJvBHmST0v0nWBzO1JXXC_k4-DFZY",
-      "weatherApiKey": "cc8f6fa435b74c5e108178cbc2584171"
+      "weatherApiKey": "cc8f6fa435b74c5e108178cbc2584171",
+      "eas": {
+        "projectId": "55e810ad-ab67-4c03-8a54-ffdb40070aa6"
+      }
     },
     "ios": {
       "supportsTablet": false,
@@ -38,7 +41,8 @@
       "package": "com.ciroai.hackathon",
       "permissions": [
         "android.permission.CAMERA",
-        "android.permission.RECORD_AUDIO"
+        "android.permission.RECORD_AUDIO",
+        "android.permission.MODIFY_AUDIO_SETTINGS"
       ]
     },
     "web": {
