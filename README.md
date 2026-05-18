@@ -323,9 +323,9 @@ Follow this complete step-by-step sequence to run both the Node.js orchestrator 
    ```
 3. Open your [.env](file:///c:/Users/Ahmed/CIRO_AI/.env) file and ensure your keys are configured:
    ```env
-   EXPO_PUBLIC_GEMINI_API_KEY=AIzaSyDy831nJB5drtcxDo4voLZozR3Pm5wY33c
-   EXPO_PUBLIC_WEATHER_KEY=cc8f6fa435b74c5e108178cbc2584171
-   EXPO_PUBLIC_GOOGLE_MAPS_KEY=AIzaSyDhnXUJvBHmST0v0nWBzO1JXXC_k4-DFZY
+   EXPO_PUBLIC_GEMINI_API_KEY=your_gemini_key_here
+   EXPO_PUBLIC_WEATHER_KEY=your_weather_key_here
+   EXPO_PUBLIC_GOOGLE_MAPS_KEY=your_maps_key_here
    ```
 4. Start the Expo development server in **Local Host mode**:
    ```bash
