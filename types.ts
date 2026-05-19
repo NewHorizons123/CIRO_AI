@@ -52,12 +52,19 @@ export interface AgentStep {
 
 // Navigation route params
 export type RootStackParamList = {
-  Home: undefined;
+  HomeDashboard: undefined;
   AIAssistant: undefined;
-  CrisisDetection: undefined;
-  RuralSOS: undefined;
   YOLODetection: undefined;
-  MapCoordination: undefined;
-  Orchestration: undefined;
+  RuralSOSReporting: { prefillText?: string } | undefined;
+  MapCoordination: { prefillLat?: number; prefillLng?: number } | undefined;
+  MultiAgentOrchestration: { prefilledCrisisPayload?: any } | undefined;
   Communication: undefined;
+  UserProfile: undefined;
+  FireSOS: undefined;
+
+  // Legacy aliases for backward compatibility
+  Home: undefined;
+  CrisisDetection: undefined;
+  RuralSOS: { prefillText?: string } | undefined;
+  Orchestration: undefined;
 };

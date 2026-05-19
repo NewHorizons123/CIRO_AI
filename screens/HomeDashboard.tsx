@@ -8,7 +8,7 @@ import { useNavigation } from '@react-navigation/native';
 import {
   AlertTriangle, CloudRain, MapPin, Waves, Camera,
   Navigation, Users, Activity, TrendingUp, ChevronRight, Bot, Phone, Heart,
-  X, ChevronDown,
+  X, ChevronDown, Flame,
 } from 'lucide-react-native';
 import { colors, getThemeColors } from '../constants/colors';
 import { glassCard, glassCardDark } from '../constants/styles';
@@ -291,14 +291,14 @@ export default function HomeDashboard() {
 
   const AnimatedGradient = Animated.createAnimatedComponent(LinearGradient);
 
-  // CORRECTION 1: Each quick action has a unique destination screen
+  // CORRECTION 1: Each quick action has a unique destination screen and supports dynamic translation keys
   const quickActions = [
-    { label: t('sos'), icon: AlertTriangle, color: colors.emergencyRed, screen: 'RuralSOS' },
-    { label: t('report_flood'), icon: Camera, color: colors.emergencyOrange, screen: 'YOLODetection' },
-    { label: 'Volunteers', icon: Heart, color: '#EC4899', screen: 'Communication' },
-    { label: t('request_boat'), icon: Waves, color: '#4F46E5', screen: 'MapCoordination' },
-    { label: t('notify_family'), icon: Users, color: '#059669', screen: 'Communication' },
-    { label: t('emergency_guide'), icon: Navigation, color: '#475569', screen: 'AIAssistant' },
+    { labelKey: 'report_flood',    Icon: Camera,         screen: 'YOLODetection'       },
+    { labelKey: 'request_boat',    Icon: Waves,          screen: 'MapCoordination'      },
+    { labelKey: 'sos',             Icon: AlertTriangle,  screen: 'RuralSOSReporting'    },
+    { labelKey: 'ai_assistant',    Icon: Bot,            screen: 'AIAssistant'          },
+    { labelKey: 'communication',   Icon: Users,          screen: 'Communication'        },
+    { labelKey: 'ai_agents',       Icon: Activity,       screen: 'MultiAgentOrchestration' },
   ];
 
   const activeCityName = profile.city || 'Sukkur';
@@ -331,17 +331,23 @@ export default function HomeDashboard() {
           </TouchableOpacity>
           
           <View style={{ flex: 1 }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginBottom: 2 }}>
-              <Text style={[styles.weatherTitle, { color: tc.text }]} numberOfLines={1}>
-                {weather?.alert ?? 'Active Weather Alert'}
-              </Text>
-              <Text style={{ color: 'rgba(255,255,255,0.3)', fontSize: 10 }}>•</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 6, marginBottom: 2 }}>
+              <TouchableOpacity 
+                style={{ flex: 1, marginRight: 4 }} 
+                onPress={handleWeatherAlertPress}
+                activeOpacity={0.7}
+              >
+                <Text style={[styles.weatherTitle, { color: tc.text }]} numberOfLines={1}>
+                  {weather?.alert ?? 'Active Weather Alert'}
+                </Text>
+              </TouchableOpacity>
               
               {/* Premium City Selector Trigger */}
               <TouchableOpacity 
                 style={styles.selectorTrigger} 
                 onPress={() => setCityModalVisible(true)}
                 activeOpacity={0.7}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
                 <MapPin size={10} color={colors.emergencyBlue} />
                 <Text style={styles.selectorTriggerText}>
@@ -351,13 +357,15 @@ export default function HomeDashboard() {
               </TouchableOpacity>
             </View>
 
-            {loadingWeather ? (
-              <Text style={[styles.weatherSub, { color: tc.mutedText }]}>Syncing Open-Meteo telemetry...</Text>
-            ) : (
-              <Text style={[styles.weatherSub, { color: tc.subText }]}>
-                {weather ? `${weather.temp}°C — ${weather.description}` : 'Loading weather data...'}
-              </Text>
-            )}
+            <TouchableOpacity onPress={handleWeatherAlertPress} activeOpacity={0.7}>
+              {loadingWeather ? (
+                <Text style={[styles.weatherSub, { color: tc.mutedText }]}>Syncing Open-Meteo telemetry...</Text>
+              ) : (
+                <Text style={[styles.weatherSub, { color: tc.subText }]} numberOfLines={1}>
+                  {weather ? `${weather.temp}°C — ${weather.description}` : 'Loading weather data...'}
+                </Text>
+              )}
+            </TouchableOpacity>
           </View>
 
           <TouchableOpacity onPress={handleWeatherAlertPress} activeOpacity={0.7}>
@@ -374,7 +382,7 @@ export default function HomeDashboard() {
           { backgroundColor: tc.cardBgDark, borderColor: colors.emergencyOrange }
         ]}
         onPress={() => {
-          navigation.navigate('Orchestration', {
+          navigation.navigate('MultiAgentOrchestration', {
             demoIncident: "G-10 area flooded, gaariyan phans gayi hain!",
             demoCoords: { lat: 27.3452, lng: 68.9921 },
             demoTags: ['flood_water', 'stranded_person']
@@ -404,7 +412,7 @@ export default function HomeDashboard() {
       <View style={styles.statusGrid}>
         <TouchableOpacity 
           style={[glassCard, styles.statusCard, { backgroundColor: tc.cardBg, borderColor: tc.cardBorder }]}
-          onPress={() => navigation.navigate('CrisisDetection')}
+          onPress={() => navigation.navigate('YOLODetection')}
           activeOpacity={0.75}
         >
           <Activity size={22} color={colors.emergencyBlue} />
@@ -417,7 +425,13 @@ export default function HomeDashboard() {
         </TouchableOpacity>
         <TouchableOpacity 
           style={[glassCard, styles.statusCard, { backgroundColor: tc.cardBg, borderColor: tc.cardBorder }]}
-          onPress={() => navigation.navigate('MapCoordination')}
+          onPress={() => {
+            navigation.navigate('MapCoordination', {
+              latitude: 24.8607,
+              longitude: 67.0011,
+              label: 'Sukkur Flood Control'
+            });
+          }}
           activeOpacity={0.75}
         >
           <TrendingUp size={22} color={colors.emergencyGreen} />
@@ -431,7 +445,7 @@ export default function HomeDashboard() {
 
       {/* SOS Button */}
       <View style={{ alignItems: 'center', marginBottom: 28 }}>
-        <TouchableOpacity onPress={() => navigation.navigate('AIAssistant')} activeOpacity={0.85}>
+        <TouchableOpacity onPress={() => navigation.navigate('RuralSOSReporting')} activeOpacity={0.85}>
           <AnimatedGradient
             colors={['#FF3B30', '#7f1d1d']}
             start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }}
@@ -448,25 +462,21 @@ export default function HomeDashboard() {
       <View style={{ marginBottom: 20 }}>
         <Text style={[styles.sectionLabel, { color: tc.mutedText }]}>{t('dashboard')}</Text>
         <View style={styles.actionsGrid}>
-          {quickActions.map(({ label, icon: Icon, color, screen }) => (
-            <TouchableOpacity 
-              key={label} 
-              style={[glassCard, styles.actionBtn, { backgroundColor: tc.cardBg, borderColor: tc.cardBorder }]} 
-              onPress={() => {
-                if (label === 'Volunteers') {
-                  navigation.navigate(screen, { defaultTab: 'VOLUNTEERS' });
-                } else {
-                  navigation.navigate(screen);
-                }
-              }} 
-              activeOpacity={0.7}
-            >
-              <View style={[styles.actionIcon, { backgroundColor: color }]}>
-                <Icon size={18} color="#fff" />
-              </View>
-              <Text style={[styles.actionLabel, { color: tc.subText }]}>{label}</Text>
-            </TouchableOpacity>
-          ))}
+          {quickActions.map((action) => {
+            const IconComponent = action.Icon;
+            return (
+              <TouchableOpacity
+                key={action.labelKey}
+                style={[glassCard, styles.quickActionCard, { backgroundColor: tc.cardBg, borderColor: tc.cardBorder }]}
+                onPress={() => navigation.navigate(action.screen as any)}
+                hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                activeOpacity={0.75}
+              >
+                <IconComponent size={24} color={colors.emergencyBlue} />
+                <Text style={[styles.quickActionLabel, { color: tc.text }]}>{t(action.labelKey)}</Text>
+              </TouchableOpacity>
+            );
+          })}
         </View>
       </View>
 
@@ -716,5 +726,29 @@ const styles = StyleSheet.create({
     fontFamily: 'JetBrainsMono_400Regular',
     fontSize: 8,
     textTransform: 'uppercase',
+  },
+  quickActionCard: {
+    width: '31%',
+    aspectRatio: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    padding: 10,
+    borderRadius: 22,
+    borderWidth: 1.5,
+    borderColor: 'rgba(255,255,255,0.08)',
+    backgroundColor: 'rgba(255,255,255,0.03)',
+    gap: 6,
+  },
+  quickActionIcon: {
+    fontSize: 24,
+  },
+  quickActionLabel: {
+    fontFamily: 'Inter_400Regular',
+    fontSize: 9,
+    fontWeight: '700',
+    color: 'rgba(255,255,255,0.85)',
+    textTransform: 'uppercase',
+    textAlign: 'center',
+    letterSpacing: 0.5,
   },
 });

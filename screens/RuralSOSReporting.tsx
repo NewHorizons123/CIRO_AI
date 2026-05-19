@@ -11,6 +11,7 @@ import { colors, getThemeColors } from '../constants/colors';
 import { glassCard, glassCardDark } from '../constants/styles';
 import { useUserContext } from '../contexts/UserContext';
 import { useThemeLanguage } from '../contexts/ThemeLanguageContext';
+import { useRoute } from '@react-navigation/native';
 
 const SUCCESS_STEPS = [
   'SOS Signal Sent',
@@ -43,6 +44,137 @@ const CITY_COORDS: Record<string, { lat: string; lng: string }> = {
   'muzaffarabad': { lat: '34.3700', lng: '73.4700' },
 };
 
+const LOCAL_TEXTS: Record<string, Record<string, string>> = {
+  title: {
+    en: "RURAL SOS BROADCAST BEACON",
+    ur: "دیہی ایس او ایس براڈکاسٹ بیکن",
+    sd: "ڳوٺاڻي ايس او ايس براڊڪاسٽ بيڪن",
+    pa: "پینڈو ایس او ایس براڈکاسٹ بیکن",
+    ps: "د کلي ایس او ایس خپرونه",
+    skr: "روہی ایس او ایس براڈکاسٹ بیکن"
+  },
+  madad: {
+    en: "Madad Chahiye? (Need Help?)",
+    ur: "مدد چاہیے؟ (مقام اور تصاویر بھیجیں)",
+    sd: "مدد گهرجي؟ (ڳوٺاڻي امدادي بڪن)",
+    pa: "مدد چاہیدی اے؟ (پینڈو مدد بیکن)",
+    ps: "مرستې ته اړتیا لرئ؟",
+    skr: "مدد چاہیدی اے؟ (روہی بیکن)"
+  },
+  weak_signal: {
+    en: "Weak Signal - Using SMS Fallback",
+    ur: "کمزور سگنل - ایس ایم ایس بیک اپ استعمال ہو رہا ہے",
+    sd: "ڪمزور سگنل - ايس ايم ايس بيڪ اپ استعمال ٿي رهيو آهي",
+    pa: "کمزور سگنل - ایس ایم ایس بیک اپ چلدا پیا اے",
+    ps: "ضعیفه سیګنال - د ایس ایم ایس بیک اپ کارول کیږي",
+    skr: "کمزور سگنل - ایس ایم ایس بیک اپ چلدا پیا اے"
+  },
+  prefill_title: {
+    en: "PRE-FILLED AI DISASTER PAYLOAD",
+    ur: "پہلے سے بھرا ہوا اے آئی ڈیٹا",
+    sd: "پهرين کان ڀريل اي آءِ ڊيٽا",
+    pa: "پہلے توں بھریا ہوا اے آئی ڈیٹا",
+    ps: "د ای آی دمخه ډک شوی معلومات",
+    skr: "پہلے توں بھریا ہوا اے آئی ڈیٹا"
+  },
+  photo_btn: {
+    en: "Capture Crisis Scene",
+    ur: "بحران کی تصویر کھینچیں",
+    sd: "ٻوڏ جي تصوير ڪڍو",
+    pa: "موقع دی فوٹو کھچو",
+    ps: "د سیمې عکس واخلئ",
+    skr: "موقع دی فوٹو کھچو"
+  },
+  photo_sub: {
+    en: "Send Flood Photo",
+    ur: "سیلاب کی تصویر بھیجیں",
+    sd: "ٻوڏ جي تصوير موڪليو",
+    pa: "ہڑھ دی فوٹو گھلو",
+    ps: "د سیلاب عکس ولیږئ",
+    skr: "بوڈ دی فوٹو بھیجو"
+  },
+  photo_attached: {
+    en: "📸 Crisis Image Attached",
+    ur: "📸 بحران کی تصویر منسلک ہے",
+    sd: "📸 ٻوڏ جي تصوير شامل ڪئي وئي",
+    pa: "📸 موقع دی فوٹو لگ گئی اے",
+    ps: "📸 د سیمې عکس ضمیمه شو",
+    skr: "📸 موقع دی فوٹو لگ گئی اے"
+  },
+  record_btn: {
+    en: "Awaz Record Karein",
+    ur: "آواز ریکارڈ کریں",
+    sd: "آواز رڪارڊ ڪريو",
+    pa: "آواز ریکارڈ کرو",
+    ps: "غږ ثبت کړئ",
+    skr: "آواز ریکارڈ کرو"
+  },
+  record_sub: {
+    en: "Record for 30 Seconds",
+    ur: "30 سیکنڈ تک ریکارڈ کریں",
+    sd: "30 سيڪنڊن تائين رڪارڊ ڪريو",
+    pa: "30 سیکنڈ تیکر ریکارڈ کرو",
+    ps: "د ۳۰ ثانیو لپاره ثبت کړئ",
+    skr: "30 سیکنڈ تیکر ریکارڈ کرو"
+  },
+  send_sos: {
+    en: "Send Satellite SOS",
+    ur: "سیٹلائٹ ایس او ایس بھیجیں",
+    sd: "سيٽلائيٽ ايس او ايس موڪليو",
+    pa: "سیٹلائٹ ایس او ایس گھلو",
+    ps: "د سپوږمکۍ ایس او ایس ولیږئ",
+    skr: "سیٹلائٹ ایس او ایس بھیجو"
+  },
+  sending: {
+    en: "Transmitting SOS...",
+    ur: "ایس او ایس بھیجا جا رہا ہے...",
+    sd: "ايس او ايس موڪليو پيو وڃي...",
+    pa: "ایس او ایس گھلیا جا رہا اے۔..",
+    ps: "ایس او ایس لیږل کیږي...",
+    skr: "ایس او ایس بھیجا ویندا پئے۔.."
+  },
+  quick_call: {
+    en: "Quick Call",
+    ur: "فوری کال",
+    sd: "فوري ڪال",
+    pa: "فوری کال",
+    ps: "بیړنۍ اړیکه",
+    skr: "فوری کال"
+  },
+  send_location: {
+    en: "Send Location",
+    ur: "مقام بھیجیں",
+    sd: "مقام موڪليو",
+    pa: "تھاں گھلو",
+    ps: "ځای ولیږئ",
+    skr: "تھاں بھیجو"
+  },
+  location_sent: {
+    en: "Location Embedded",
+    ur: "مقام شامل کر دیا گیا",
+    sd: "مقام شامل ڪيو ويو",
+    pa: "تھاں شامل ہو گئی اے",
+    ps: "ځای شامل شو",
+    skr: "تھاں شامل تھی گئی اے"
+  },
+  pinging: {
+    en: "Pinging GPS...",
+    ur: "جی پی ایس لوکیشن...",
+    sd: "جي پي ايس لوڪيشن...",
+    pa: "جی پی ایس تھاں...",
+    ps: "د ځای معلومول...",
+    skr: "جی پی ایس تھاں..."
+  },
+  auto_context: {
+    en: "Auto-Detected Context",
+    ur: "خودکار پتہ چلا مقام",
+    sd: "پاڻمرادو سڃاڻپ ٿيل مقام",
+    pa: "اپنے آپ پتہ لگا تھاں",
+    ps: "په اتوماتیک ډول موندل شوی ځای",
+    skr: "اپنے آپ پتہ لگا تھاں"
+  }
+};
+
 const getDeterministicCoords = (cityName: string) => {
   let hash = 0;
   for (let i = 0; i < cityName.length; i++) {
@@ -58,9 +190,13 @@ const getDeterministicCoords = (cityName: string) => {
 };
 
 export default function RuralSOSReporting() {
+  const route = useRoute<any>();
+  const prefillText = route.params?.prefillText || '';
+
   const { profile } = useUserContext();
-  const { theme } = useThemeLanguage();
+  const { theme, lang } = useThemeLanguage();
   const tc = getThemeColors(theme);
+  const l = lang || 'en';
   const [isRecording, setIsRecording] = useState(false);
   const [sent, setSent] = useState(false);
   const [photoTaken, setPhotoTaken] = useState(false);
@@ -130,16 +266,28 @@ export default function RuralSOSReporting() {
   };
 
   const handleRecord = async () => {
-    if (isRecording) {
-      await recording?.stopAndUnloadAsync();
-      setRecording(null);
-      setIsRecording(false);
-    } else {
-      await Audio.requestPermissionsAsync();
-      await Audio.setAudioModeAsync({ allowsRecordingIOS: true, playsInSilentModeIOS: true });
-      const { recording: rec } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
-      setRecording(rec);
-      setIsRecording(true);
+    try {
+      if (isRecording) {
+        await recording?.stopAndUnloadAsync();
+        setRecording(null);
+        setIsRecording(false);
+      } else {
+        const permission = await Audio.requestPermissionsAsync();
+        if (permission.status !== 'granted') {
+          Alert.alert('Microphone Access Required', 'Please enable microphone access in your device settings to record emergency audio.');
+          return;
+        }
+        await Audio.setAudioModeAsync({
+          allowsRecordingIOS: true,
+          playsInSilentModeIOS: true,
+        });
+        const { recording: rec } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
+        setRecording(rec);
+        setIsRecording(true);
+      }
+    } catch (error) {
+      console.warn('Audio recording failed to initialize:', error);
+      Alert.alert('Microphone Error', 'Could not access device microphone or initialize voice capture. Please check permissions.');
     }
   };
 
@@ -198,29 +346,37 @@ export default function RuralSOSReporting() {
   return (
     <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={styles.headerArea}>
-        <Text style={styles.title}>SOS HELP</Text>
-        <Text style={[styles.subtitle, { color: tc.subText }]}>Madad Chahiye? (Need Help?)</Text>
+        <Text style={styles.title}>{LOCAL_TEXTS.title[l] || LOCAL_TEXTS.title['en']}</Text>
+        <Text style={[styles.subtitle, { color: tc.subText }]}>{LOCAL_TEXTS.madad[l] || LOCAL_TEXTS.madad['en']}</Text>
       </View>
 
       {/* Offline banner */}
       <View style={styles.offlineBanner}>
         <WifiOff size={18} color={colors.emergencyOrange} />
-        <Text style={styles.offlineText}>Weak Signal - Using SMS Fallback</Text>
+        <Text style={styles.offlineText}>{LOCAL_TEXTS.weak_signal[l] || LOCAL_TEXTS.weak_signal['en']}</Text>
       </View>
+
+      {/* Prefilled AI analysis context */}
+      {prefillText ? (
+        <View style={[glassCard, styles.prefillCard, { backgroundColor: tc.cardBg, borderColor: 'rgba(255,149,0,0.3)' }]}>
+          <Text style={styles.prefillTitle}>{LOCAL_TEXTS.prefill_title[l] || LOCAL_TEXTS.prefill_title['en']}</Text>
+          <Text style={[styles.prefillBody, { color: tc.text }]}>{prefillText}</Text>
+        </View>
+      ) : null}
 
       {/* Photo card */}
       {photoTaken ? (
         <View style={[styles.confirmCard, { backgroundColor: tc.cardBgDark, borderColor: 'rgba(52,211,153,0.3)' }]}>
           <Camera size={40} color="#34D399" style={{ opacity: 0.5 }} />
-          <Text style={styles.confirmText}>Photo Attached</Text>
+          <Text style={styles.confirmText}>{LOCAL_TEXTS.photo_attached[l] || LOCAL_TEXTS.photo_attached['en']}</Text>
         </View>
       ) : (
         <TouchableOpacity style={[styles.bigCard, { backgroundColor: tc.cardBgDark, borderColor: tc.cardBorder }]} onPress={handlePhoto} activeOpacity={0.8}>
           <View style={styles.bigIconCircle}>
             <Camera size={44} color={colors.emergencyRed} />
           </View>
-          <Text style={[styles.bigCardLabel, { color: tc.text }]}>Tasveer Bhejein</Text>
-          <Text style={[styles.bigCardSub, { color: tc.mutedText }]}>Send Flood Photo</Text>
+          <Text style={[styles.bigCardLabel, { color: tc.text }]}>{LOCAL_TEXTS.photo_btn[l] || LOCAL_TEXTS.photo_btn['en']}</Text>
+          <Text style={[styles.bigCardSub, { color: tc.mutedText }]}>{LOCAL_TEXTS.photo_sub[l] || LOCAL_TEXTS.photo_sub['en']}</Text>
         </TouchableOpacity>
       )}
 
@@ -233,8 +389,8 @@ export default function RuralSOSReporting() {
         <View style={[styles.bigIconCircle, isRecording && { backgroundColor: colors.emergencyBlue }]}>
           <Mic size={44} color="#fff" />
         </View>
-        <Text style={[styles.bigCardLabel, { color: tc.text }]}>Awaz Record Karein</Text>
-        <Text style={[styles.bigCardSub, { color: tc.mutedText }]}>Record for 30 Seconds</Text>
+        <Text style={[styles.bigCardLabel, { color: tc.text }]}>{LOCAL_TEXTS.record_btn[l] || LOCAL_TEXTS.record_btn['en']}</Text>
+        <Text style={[styles.bigCardSub, { color: tc.mutedText }]}>{LOCAL_TEXTS.record_sub[l] || LOCAL_TEXTS.record_sub['en']}</Text>
         {isRecording && (
           <View style={styles.waveRow}>
             {barAnims.map((b, i) => (
@@ -260,7 +416,11 @@ export default function RuralSOSReporting() {
             )}
           </View>
           <Text style={[styles.secLabel, { color: locationSent ? '#34D399' : tc.subText }]}>
-            {isDetectingLocation ? 'Pinging GPS...' : locationSent ? 'Location Sent' : 'Send Location'}
+            {isDetectingLocation 
+              ? (LOCAL_TEXTS.pinging[l] || LOCAL_TEXTS.pinging['en']) 
+              : locationSent 
+                ? (LOCAL_TEXTS.location_sent[l] || LOCAL_TEXTS.location_sent['en']) 
+                : (LOCAL_TEXTS.send_location[l] || LOCAL_TEXTS.send_location['en'])}
           </Text>
         </TouchableOpacity>
         <TouchableOpacity 
@@ -268,10 +428,12 @@ export default function RuralSOSReporting() {
           onPress={handleQuickCall}
           activeOpacity={0.8}
         >
-          <View style={[styles.secIcon, { backgroundColor: 'rgba(255,255,255,0.1)' }]}>
-            <Phone size={22} color="#fff" />
+          <View style={[styles.secIcon, { backgroundColor: theme === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.05)' }]}>
+            <Phone size={22} color={theme === 'dark' ? '#fff' : '#0f172a'} />
           </View>
-          <Text style={[styles.secLabel, { color: tc.subText }]}>Quick Call</Text>
+          <Text style={[styles.secLabel, { color: tc.subText }]}>
+            {LOCAL_TEXTS.quick_call[l] || LOCAL_TEXTS.quick_call['en']}
+          </Text>
         </TouchableOpacity>
       </View>
 
@@ -279,7 +441,7 @@ export default function RuralSOSReporting() {
       <View style={[glassCard, styles.locationCard, { backgroundColor: tc.cardBg, borderColor: tc.cardBorder }]}>
         <View style={styles.locationHeader}>
           <View style={[styles.dot, { backgroundColor: colors.emergencyGreen }]} />
-          <Text style={[styles.locationTitle, { color: tc.mutedText }]}>Auto-Detected Context</Text>
+          <Text style={[styles.locationTitle, { color: tc.mutedText }]}>{LOCAL_TEXTS.auto_context[l] || LOCAL_TEXTS.auto_context['en']}</Text>
         </View>
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <View>
@@ -361,4 +523,7 @@ const styles = StyleSheet.create({
   sendBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: '#fff', borderRadius: 24, paddingVertical: 18 },
   sendBtnText: { fontFamily: 'Orbitron_700Bold', fontSize: 15, textTransform: 'uppercase' },
   footer: { fontFamily: 'JetBrainsMono_400Regular', fontSize: 9, color: 'rgba(255,255,255,0.25)', textAlign: 'center', textTransform: 'uppercase', letterSpacing: 3 },
+  prefillCard: { padding: 14, borderRadius: 20, borderWidth: 1.5, gap: 6 },
+  prefillTitle: { fontFamily: 'JetBrainsMono_400Regular', fontSize: 9, color: colors.emergencyOrange, letterSpacing: 1 },
+  prefillBody: { fontFamily: 'Inter_400Regular', fontSize: 12, lineHeight: 18 },
 });

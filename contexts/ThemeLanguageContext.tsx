@@ -47,6 +47,8 @@ const translations: Record<Language, Record<string, string>> = {
     static_noise: 'Static Noise',
     emergency_broadcast: 'Emergency Broadcast',
     critical_override: 'EMERGENCY OVERRIDE ACTIVE',
+    fire_sos: 'Fire SOS',
+    report_fire: 'Report Fire',
   },
   ur: {
     dashboard: 'ڈیش بورڈ',
@@ -79,6 +81,8 @@ const translations: Record<Language, Record<string, string>> = {
     static_noise: 'اسٹیٹک شور',
     emergency_broadcast: 'ہنگامی نشریات',
     critical_override: 'ہنگامی اوور رائیڈ فعال ہے',
+    fire_sos: 'فائر ایس او ایس',
+    report_fire: 'آگ کی رپورٹ دیں',
   },
   sd: {
     dashboard: 'ڊيش بورڊ',
@@ -108,9 +112,11 @@ const translations: Record<Language, Record<string, string>> = {
     chat_placeholder: 'پيغام لکو...',
     fm_radio: 'ايف ايم ريڊيو',
     active_station: 'فعال اسٽيشن',
-    static_noise: 'اسٽيٽڪ شور',
+    static_noise: 'اسٽيٹڪ شور',
     emergency_broadcast: 'هنگامي نشريات',
     critical_override: 'هنگامي اوور رائيد فعال آهي',
+    fire_sos: 'فائر ايس او ايس',
+    report_fire: 'باه جي رپورٽ ڏيو',
   },
   pa: {
     dashboard: 'ڈیش بورڈ',
@@ -143,6 +149,8 @@ const translations: Record<Language, Record<string, string>> = {
     static_noise: 'اسٹیٹک شور',
     emergency_broadcast: 'ہنگامی خبراں',
     critical_override: 'ہنگامی اوور رائیڈ چالو ہے',
+    fire_sos: 'فائر ایس او ایس',
+    report_fire: 'اگ دی رپورٹ دیو',
   },
   ps: {
     dashboard: 'ډیش بورډ',
@@ -175,6 +183,8 @@ const translations: Record<Language, Record<string, string>> = {
     static_noise: 'اسټیټک شور',
     emergency_broadcast: 'بیړنۍ خپرونه',
     critical_override: 'بیړنی اوور رایډ فعال دی',
+    fire_sos: 'اور ایس او ایس',
+    report_fire: 'د اور راپور ورکړئ',
   },
   skr: {
     dashboard: 'ڈیش بورڈ',
@@ -207,6 +217,8 @@ const translations: Record<Language, Record<string, string>> = {
     static_noise: 'اسٹیٹک شور',
     emergency_broadcast: 'ہنگامی خبراں',
     critical_override: 'ہنگامی اوور رائیڈ چالو ہے',
+    fire_sos: 'فائر ایس او ایس',
+    report_fire: 'اگ دی خبر ڈیو',
   },
 };
 

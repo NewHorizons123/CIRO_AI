@@ -3,12 +3,13 @@ import {
   View, Text, StyleSheet, TouchableOpacity, Modal,
   Pressable, ScrollView, StatusBar, Platform,
 } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import {
   Shield, Bot, AlertTriangle, Radio, Camera,
   Users, User, Cpu, Map as MapIcon, Menu, ChevronLeft,
-  Sun, Moon, Globe, X, Check,
+  Sun, Moon, Globe, X, Check, Flame, HelpCircle,
 } from 'lucide-react-native';
 import Animated, {
   useSharedValue, withTiming, useAnimatedStyle, withRepeat,
@@ -86,6 +87,19 @@ export function TopBar({ onMenuOpen, canGoBack }: TopBarProps) {
           <User size={18} color={isDark ? '#fff' : '#000'} />
         </TouchableOpacity>
 
+        {/* Replay Guide Icon Button */}
+        <TouchableOpacity
+          style={styles.iconBtn}
+          onPress={async () => {
+            const { OnboardingEvents } = require('./RootNavigator');
+            await AsyncStorage.removeItem('ciro_onboarding_complete');
+            OnboardingEvents.trigger();
+          }}
+          hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+        >
+          <HelpCircle size={18} color={isDark ? '#fff' : '#000'} />
+        </TouchableOpacity>
+
         <TouchableOpacity style={styles.iconBtn} onPress={onMenuOpen}>
           <Menu size={22} color={isDark ? '#fff' : '#000'} />
         </TouchableOpacity>
@@ -154,14 +168,15 @@ export function MenuModal({ visible, onClose, onNavigate, currentRoute, onLogout
   const { t } = useThemeLanguage();
 
   const navItems = [
-    { id: 'Home', label: t('dashboard'), Icon: Shield },
+    { id: 'HomeDashboard', label: t('dashboard'), Icon: Shield },
     { id: 'AIAssistant', label: t('ai_assistant'), Icon: Bot },
-    { id: 'CrisisDetection', label: t('crisis_analysis'), Icon: AlertTriangle },
-    { id: 'RuralSOS', label: t('rural_sos'), Icon: Radio },
+    { id: 'YOLODetection', label: t('crisis_analysis'), Icon: AlertTriangle },
+    { id: 'RuralSOSReporting', label: t('rural_sos'), Icon: Radio },
     { id: 'YOLODetection', label: t('live_detection'), Icon: Camera },
     { id: 'MapCoordination', label: t('rescue_map'), Icon: MapIcon },
-    { id: 'Orchestration', label: t('ai_agents'), Icon: Cpu },
+    { id: 'MultiAgentOrchestration', label: t('ai_agents'), Icon: Cpu },
     { id: 'Communication', label: t('communication'), Icon: Users },
+    { id: 'FireSOS', label: t('fire_sos'), Icon: Flame },
   ];
 
   return (
@@ -181,11 +196,11 @@ export function MenuModal({ visible, onClose, onNavigate, currentRoute, onLogout
         </View>
 
         <ScrollView contentContainerStyle={styles.menuGrid}>
-          {navItems.map(({ id, label, Icon }) => {
+          {navItems.map(({ id, label, Icon }, index) => {
             const isActive = currentRoute === id;
             return (
               <TouchableOpacity
-                key={id}
+                key={`${id}-${index}`}
                 style={[
                   styles.menuItem,
                   isActive ? styles.menuItemActive : styles.menuItemInactive,

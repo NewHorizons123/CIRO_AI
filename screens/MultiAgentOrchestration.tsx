@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import {
-  View, Text, TextInput, ScrollView, TouchableOpacity, StyleSheet, Animated,
+  View, Text, TextInput, ScrollView, TouchableOpacity, StyleSheet, Animated, Platform,
 } from 'react-native';
 import { useRoute } from '@react-navigation/native';
 import {
@@ -12,20 +12,155 @@ import { glassCard, glassCardDark } from '../constants/styles';
 import { useThemeLanguage } from '../contexts/ThemeLanguageContext';
 import { useOrchestrationEngine } from '../hooks/useOrchestrationEngine';
 
+const LOCAL_TEXTS: Record<string, Record<string, string>> = {
+  distributed_intel: {
+    en: "Distributed Intelligence",
+    ur: "تقسیم شدہ ذہانت",
+    sd: "ورهايل ذهانت",
+    pa: "تقسیم شدہ ذہانت",
+    ps: "ویشل شوی هوش",
+    skr: "ونڈی ہوئی ذہانت"
+  },
+  neural_orchestrator: {
+    en: "NEURAL ORCHESTRATOR",
+    ur: "نیورل آرکیسٹریٹر",
+    sd: "نيورل آرڪسٽريٽر",
+    pa: "نیورل آرکیسٹریٹر",
+    ps: "نیورل آرکیسٹریټر",
+    skr: "نیورل آرکیسٹریٹر"
+  },
+  incident_context: {
+    en: "Incident Context Input",
+    ur: "واقعہ کا سیاق و سباق درج کریں",
+    sd: "حادثي جو پس منظر داخل ڪريو",
+    pa: "حادثے دا سیاق و سباق پاؤ",
+    ps: "د پېښې د متن داخلول",
+    skr: "حادثے دا سیاق و سباق پاؤ"
+  },
+  enter_crisis: {
+    en: "Enter crisis details...",
+    ur: "بحران کی تفصیلات درج کریں...",
+    sd: "بحران جا تفصيل داخل ڪريو...",
+    pa: "بحران دی تفصیل پاؤ...",
+    ps: "د بحران توضیحات دننه کړئ...",
+    skr: "بحران دی تفصیل پاؤ..."
+  },
+  live_execution: {
+    en: "Live Execution Logs",
+    ur: "لائیو عمل درآمد لاگز",
+    sd: "لائيو عملدرآمد لاگز",
+    pa: "لائیو عمل درآمد لاگز",
+    ps: "د ریښتیني وخت پروسې لاګونه",
+    skr: "لائیو عمل درآمد لاگز"
+  },
+  agent_output: {
+    en: "Agent Output JSON",
+    ur: "ایجنٹ آؤٹ پٹ JSON",
+    sd: "ايجنٽ آئوٽ پٽ JSON",
+    pa: "ایجنٹ آؤٹ پٹ JSON",
+    ps: "د اجنټ محصول JSON",
+    skr: "ایجنٹ آؤٹ پٹ JSON"
+  },
+  execute_pipeline: {
+    en: "Execute Live Pipeline",
+    ur: "لائیو پائپ لائن چلائیں",
+    sd: "لائيو پائيپ لائين هلايو",
+    pa: "لائیو پائپ لائن چلاؤ",
+    ps: "ژوندۍ پایپ لاین پرمخ بوځئ",
+    skr: "لائیو پائپ لائن چلاؤ"
+  },
+  processing: {
+    en: "Processing Pipeline...",
+    ur: "پائپ لائن پروسیس ہو رہی ہے...",
+    sd: "پائيپ لائين تي ڪم هلي پيو...",
+    pa: "پائپ لائن پروسیس ہو رہی اے۔..",
+    ps: "پایپ لاین پروسس کیږي...",
+    skr: "پائپ لائن پروسیس تھیندی پئی اے۔.."
+  },
+  default_incident: {
+    en: "Urban flooding in Karachi East. 4 sectors submerged. Verify SOS signals.",
+    ur: "کراچی ایسٹ میں شہری سیلاب۔ 4 سیکٹر زیر آب آگئے۔ SOS سگنلز کی تصدیق کریں۔",
+    sd: "ڪراچي ايسٽ ۾ شهري ٻوڏ. 4 سيڪٽر پاڻي هيٺ اچي ويا. SOS سگنلن جي تصديق ڪريو.",
+    pa: "کراچی ایسٹ وچ شہری ہڑھ۔ 4 سیکٹر پانی وچ ڈوب گئے۔ SOS سگنلز دی تصدیق کرو۔",
+    ps: "په ختیځ کراچۍ کې ښاري سیلاب. ۴ سکټورونه ډوب شول. د SOS نښې تایید کړئ.",
+    skr: "کراچی ایسٹ وچ شہری ہڑھ۔ 4 سیکٹر پانی وچ ڈوب گئے۔ SOS سگنلز دی تصدیق کرو۔"
+  }
+};
+
+const AGENT_TRANSLATIONS: Record<string, Record<string, { name: string; desc: string }>> = {
+  ingestion: {
+    en: { name: 'Ingestion Agent', desc: 'Scanning SOS radio frequencies and social pings.' },
+    ur: { name: 'انجیسشن ایجنٹ', desc: 'SOS ریڈیو فریکوئنسی اور سوشل پنگز کو اسکین کر رہا ہے۔' },
+    sd: { name: 'انجسشن ايجنٽ', desc: 'SOS ريڊيو فریکوئنسي ۽ سوشل پنگز کي اسڪين ڪري رهيو آهي.' },
+    pa: { name: 'انجیسشن ایجنٹ', desc: 'SOS ریڈیو فریکوئنسی تے سوشل پنگز نوں اسکین کر رہا اے۔' },
+    ps: { name: 'د انضمام اجنټ', desc: 'د SOS راډیو فریکونسۍ او ټولنیز پینګونه سکین کوي.' },
+    skr: { name: 'انجیسشن ایجنٹ', desc: 'SOS ریڈیو فریکوئنسی تے سوشل پنگز نوں اسکین کریندا پئے۔' }
+  },
+  detection: {
+    en: { name: 'Detection Agent', desc: 'Running YOLO image scanning for stranded persons.' },
+    ur: { name: 'ڈیٹیکشن ایجنٹ', desc: 'پھنسے ہوئے افراد کے لیے YOLO امیج اسکیننگ چلا رہا ہے۔' },
+    sd: { name: 'تلاش جو ايجنٽ', desc: 'ڦاٿل ماڻهن لاءِ YOLO تصويري اسڪيننگ هلائي رهيو آهي.' },
+    pa: { name: 'ڈیٹیکشن ایجنٹ', desc: 'پھنسے ہوئے لوکاں لئی YOLO امیج اسکیننگ چلا رہا اے۔' },
+    ps: { name: 'د کشف اجنټ', desc: 'د بند پاتې خلکو لپاره د YOLO عکس سکین پرمخ وړي.' },
+    skr: { name: 'ڈیٹیکشن ایجنٹ', desc: 'پھنسے ہوئے لوکاں سانگے YOLO امیج اسکیننگ کریندا پئے۔' }
+  },
+  severity: {
+    en: { name: 'Severity Agent', desc: 'Calculating threat level and rescue priority.' },
+    ur: { name: 'شدت کا ایجنٹ', desc: 'خطرے کی سطح اور بچاؤ کی ترجیح کا حساب لگا رہا ہے۔' },
+    sd: { name: 'شدت جو ايجنٽ', desc: 'خطرن جي سطح ۽ امدادي ترجیح جو حساب لڳائي رهيو آهي.' },
+    pa: { name: 'شدت دا ایجنٹ', desc: 'خطرے دی سطح تے بچاؤ دی ترجیح دا حساب لا رہا اے۔' },
+    ps: { name: 'د شدت اجنټ', desc: 'د ګواښ کچه او د ژغورنې لومړیتوب محاسبه کوي.' },
+    skr: { name: 'شدت دا ایجنٹ', desc: 'خطرے دی سطح تے بچاؤ دی ترجیح دا حساب لیندا پئے۔' }
+  },
+  rescue: {
+    en: { name: 'Rural Rescue Agent', desc: 'Allocating rescue boats and humanitarian assets.' },
+    ur: { name: 'دیہی بچاؤ ایجنٹ', desc: 'بچاؤ کشتیاں اور انسانی ہمدردی کے اثاثے مختص کر رہا ہے۔' },
+    sd: { name: 'ڏيهي امداد ايجنٽ', desc: 'امدادي ٻيڙيون ۽ انساني سهولتون مختص ڪري رهيو آهي.' },
+    pa: { name: 'دیہی بچاؤ ایجنٹ', desc: 'بچاؤ کشتیاں تے انسانی اثاثے مختص کر رہا اے۔' },
+    ps: { name: 'د کلیوالي ژغورنې اجنټ', desc: 'د ژغورنې کښتۍ او بشري مرستې توکي ځانګړي کوي.' },
+    skr: { name: 'دیہی بچاؤ ایجنٹ', desc: 'بچاؤ کشتیاں تے انسانی اثاثے مختص کریندا پئے۔' }
+  },
+  planning: {
+    en: { name: 'Planning Agent', desc: 'Synthesizing multi-agent logistics and satellite routes.' },
+    ur: { name: 'پلاننگ ایجنٹ', desc: 'ملٹی ایجنٹ لاجسٹکس اور سیٹلائٹ روٹس کو مربوط کر رہا ہے۔' },
+    sd: { name: 'منصوبه بندي ايجنٽ', desc: 'ملٽي ايجنٽ لاجسٽڪس ۽ سيٽلائيٽ رستن کي ترتيب ڏئي رهيو آهي.' },
+    pa: { name: 'پلاننگ ایجنٹ', desc: 'ملٹی ایجنٹ لاجسٹکس تے سیٹلائٹ روٹس نوں جوڑ رہا اے۔' },
+    ps: { name: 'د پلان جوړونې اجنټ', desc: 'د څو اجنټانو لوژستیک او د سپوږمکۍ لارې همغږي کوي.' },
+    skr: { name: 'پلاننگ ایجنٹ', desc: 'ملٹی ایجنٹ لاجسٹکس تے سیٹلائٹ روٹس نوں جوڑیندا پئے۔' }
+  },
+  notification: {
+    en: { name: 'Notification Agent', desc: 'Dispatching multilingual alerts via SMS, WhatsApp, and broadcast.' },
+    ur: { name: 'اطلاعاتی ایجنٹ', desc: 'ایس ایم ایس، واٹس ایپ اور براڈکاسٹ کے ذریعے کثیر لسانی الرٹ بھیج رہا ہے۔' },
+    sd: { name: 'اطلاع ڏيندڙ ايجنٽ', desc: 'ايس ايم ايس، واٽس اپ ۽ براڊڪاسٽ ذريعي الرٽ موڪلي رهيو آهي.' },
+    pa: { name: 'نوٹیفیکیشن ایجنٹ', desc: 'ایس ایم ایس، واٹس ایپ تے براڈکاسٹ نال الرٹس بھیج رہا اے۔' },
+    ps: { name: 'د خبرتیا اجنټ', desc: 'د SMS، واټساپ او نشراتو له لارې خبرتیاوې لیږي.' },
+    skr: { name: 'نوٹیفیکیشن ایجنٹ', desc: 'ایس ایم ایس، واٹس ایپ تے براڈکاسٹ نال الرٹس بھیجیندا پئے۔' }
+  },
+  simulation: {
+    en: { name: 'Simulation Agent', desc: 'Generating before vs after flood scenario projections.' },
+    ur: { name: 'سمولیشن ایجنٹ', desc: 'سیلاب سے پہلے اور بعد کے منظر نامے کی پیش گوئیاں تیار کر رہا ہے۔' },
+    sd: { name: 'تخميني جو ايجنٽ', desc: 'ٻوڏ کان اڳ ۽ پوءِ جي صورتحال جا نقشا تيار ڪري رهيو آهي.' },
+    pa: { name: 'سمولیشن ایجنٹ', desc: 'ہڑھ توں پہلے تے بعد دے منظر نامے دی پیش گوئی بنا رہا اے۔' },
+    ps: { name: 'د سمولیشن اجنټ', desc: 'د سیلاب څخه دمخه او وروسته سناریوګانې رامینځته کوي.' },
+    skr: { name: 'سمولیشن ایجنٹ', desc: 'ہڑھ توں پہلے تے بعد دے منظر نامے دی پیش گوئی بناویندا پئے۔' }
+  }
+};
+
 export default function MultiAgentOrchestration() {
-  const { theme } = useThemeLanguage();
+  const { lang, theme } = useThemeLanguage();
   const tc = getThemeColors(theme);
   const route = useRoute<any>();
+  const l = lang || 'en';
 
   // Aligned 7 rescue agents
   const agents = [
-    { name: 'Ingestion Agent', role: 'Verification', icon: Terminal, desc: 'Scanning SOS radio frequencies and social pings.' },
-    { name: 'Detection Agent', role: 'Computer Vision', icon: Activity, desc: 'Running YOLO image scanning for stranded persons.' },
-    { name: 'Severity Agent', role: 'Decision', icon: ShieldAlert, desc: 'Calculating threat level and rescue priority.' },
-    { name: 'Rural Rescue Agent', role: 'Dispatch', icon: Zap, desc: 'Allocating rescue boats and humanitarian assets.' },
-    { name: 'Planning Agent', role: 'Optimization', icon: Database, desc: 'Synthesizing multi-agent logistics and satellite routes.' },
-    { name: 'Notification Agent', role: 'Alerting', icon: Bell, desc: 'Dispatching multilingual alerts via SMS, WhatsApp, and broadcast.' },
-    { name: 'Simulation Agent', role: 'Outcomes', icon: BarChart3, desc: 'Generating before vs after flood scenario projections.' },
+    { key: 'ingestion', name: 'Ingestion Agent', role: 'Verification', icon: Terminal, desc: 'Scanning SOS radio frequencies and social pings.' },
+    { key: 'detection', name: 'Detection Agent', role: 'Computer Vision', icon: Activity, desc: 'Running YOLO image scanning for stranded persons.' },
+    { key: 'severity', name: 'Severity Agent', role: 'Decision', icon: ShieldAlert, desc: 'Calculating threat level and rescue priority.' },
+    { key: 'rescue', name: 'Rural Rescue Agent', role: 'Dispatch', icon: Zap, desc: 'Allocating rescue boats and humanitarian assets.' },
+    { key: 'planning', name: 'Planning Agent', role: 'Optimization', icon: Database, desc: 'Synthesizing multi-agent logistics and satellite routes.' },
+    { key: 'notification', name: 'Notification Agent', role: 'Alerting', icon: Bell, desc: 'Dispatching multilingual alerts via SMS, WhatsApp, and broadcast.' },
+    { key: 'simulation', name: 'Simulation Agent', role: 'Outcomes', icon: BarChart3, desc: 'Generating before vs after flood scenario projections.' },
   ];
 
   const {
@@ -36,7 +171,7 @@ export default function MultiAgentOrchestration() {
     runEmergencyPipeline,
   } = useOrchestrationEngine();
 
-  const [incidentInput, setIncidentInput] = useState('Urban flooding in Karachi East. 4 sectors submerged. Verify SOS signals.');
+  const [incidentInput, setIncidentInput] = useState('');
 
   // Extract Route parameters for Hackathon Demo Trigger
   const demoIncident = route.params?.demoIncident;
@@ -57,6 +192,12 @@ export default function MultiAgentOrchestration() {
       return () => clearTimeout(timer);
     }
   }, [demoIncident]);
+
+  useEffect(() => {
+    if (!demoIncident) {
+      setIncidentInput(LOCAL_TEXTS.default_incident[l] || LOCAL_TEXTS.default_incident['en']);
+    }
+  }, [l, demoIncident]);
 
   // Rotating concentric rings looping animation (only active when processing)
   const rotation = useRef(new Animated.Value(0)).current;
@@ -94,11 +235,14 @@ export default function MultiAgentOrchestration() {
     );
   };
 
+  const activeAgentKey = activeStep >= 0 && activeStep < agents.length ? agents[activeStep].key : null;
+  const activeAgentName = activeAgentKey ? (AGENT_TRANSLATIONS[activeAgentKey]?.[l]?.name || agents[activeStep].name) : 'NONE';
+
   const jsonOutput = JSON.stringify({
     incident_id: 'PAK-FLOOD-2026-X41',
     status: isProcessing ? 'PROCESSING' : activeStep >= 6 ? 'COMPLETED' : 'READY',
     active_step: activeStep,
-    active_agent: activeStep >= 0 && activeStep < agents.length ? agents[activeStep].name : 'NONE',
+    active_agent: activeAgentName,
     logs_streamed: agentLogs,
     simulation_metrics: simulationMetrics,
     timestamp: new Date().toISOString(),
@@ -116,8 +260,8 @@ export default function MultiAgentOrchestration() {
     <ScrollView style={{ flex: 1 }} contentContainerStyle={styles.content} showsVerticalScrollIndicator={false}>
       <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-end', marginBottom: 4 }}>
         <View>
-          <Text style={[styles.subLabel, { color: tc.mutedText }]}>Distributed Intelligence</Text>
-          <Text style={[styles.title, { color: tc.text }]}>NEURAL ORCHESTRATOR</Text>
+          <Text style={[styles.subLabel, { color: tc.mutedText }]}>{LOCAL_TEXTS.distributed_intel[l]}</Text>
+          <Text style={[styles.title, { color: tc.text }]}>{LOCAL_TEXTS.neural_orchestrator[l]}</Text>
         </View>
         <Activity size={22} color={colors.emergencyBlue} />
       </View>
@@ -126,14 +270,14 @@ export default function MultiAgentOrchestration() {
       <View style={[glassCard, styles.inputCard, { backgroundColor: tc.cardBg, borderColor: tc.cardBorder }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 12 }}>
           <Terminal size={14} color={colors.emergencyBlue} />
-          <Text style={[styles.inputTitle, { color: tc.mutedText }]}>Incident Context Input</Text>
+          <Text style={[styles.inputTitle, { color: tc.mutedText }]}>{LOCAL_TEXTS.incident_context[l]}</Text>
         </View>
         <View>
           <TextInput
-            style={[styles.textarea, { color: tc.text, backgroundColor: tc.cardBgDark, borderColor: tc.cardBorder }]}
+            style={[styles.textarea, { color: tc.text, backgroundColor: tc.cardBgDark, borderColor: tc.cardBorder, textAlign: l !== 'en' ? 'right' : 'left' }]}
             value={incidentInput}
             onChangeText={setIncidentInput}
-            placeholder="Enter crisis details..."
+            placeholder={LOCAL_TEXTS.enter_crisis[l]}
             placeholderTextColor={tc.fadedText}
             multiline
             numberOfLines={4}
@@ -204,6 +348,9 @@ export default function MultiAgentOrchestration() {
         const isIdle = activeStep < i;
         const status = isActive ? 'ACTIVE' : isCompleted ? 'COMPLETED' : 'IDLE';
 
+        const localizedAgentName = AGENT_TRANSLATIONS[agent.key]?.[l]?.name || agent.name;
+        const localizedAgentDesc = isActive && agentLogs[i] ? agentLogs[i] : (AGENT_TRANSLATIONS[agent.key]?.[l]?.desc || agent.desc);
+
         return (
           <Animated.View
             key={i}
@@ -239,7 +386,7 @@ export default function MultiAgentOrchestration() {
             </View>
             <View style={{ flex: 1 }}>
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 4 }}>
-                <Text style={[styles.agentName, { color: tc.text }]}>{agent.name}</Text>
+                <Text style={[styles.agentName, { color: tc.text }]}>{localizedAgentName}</Text>
                 <View
                   style={[
                     styles.statusPill,
@@ -256,7 +403,7 @@ export default function MultiAgentOrchestration() {
                 </View>
               </View>
               <Text style={[styles.agentDesc, { color: tc.mutedText }]}>
-                {isActive && agentLogs[i] ? agentLogs[i] : agent.desc}
+                {localizedAgentDesc}
               </Text>
             </View>
           </Animated.View>
@@ -266,7 +413,7 @@ export default function MultiAgentOrchestration() {
       {/* Live Stream Logs */}
       {agentLogs.length > 0 && (
         <View style={[glassCard, styles.logsCard, { backgroundColor: tc.cardBg, borderColor: tc.cardBorder }]}>
-          <Text style={[styles.logsTitle, { color: colors.emergencyBlue }]}>Live Execution Logs</Text>
+          <Text style={[styles.logsTitle, { color: colors.emergencyBlue }]}>{LOCAL_TEXTS.live_execution[l]}</Text>
           {agentLogs.map((log, index) => (
             <Text key={index} style={[styles.logItem, { color: tc.text }]}>
               ➔ {log}
@@ -279,7 +426,7 @@ export default function MultiAgentOrchestration() {
       <View style={[glassCardDark, styles.jsonCard, { backgroundColor: tc.cardBgDark, borderColor: tc.cardBorder }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 10 }}>
           <Code size={14} color="#34D399" />
-          <Text style={styles.jsonTitle}>Agent Output JSON</Text>
+          <Text style={styles.jsonTitle}>{LOCAL_TEXTS.agent_output[l]}</Text>
         </View>
         <ScrollView style={{ maxHeight: 180 }} horizontal={false}>
           <Text style={[styles.jsonText, { color: theme === 'dark' ? 'rgba(52,211,153,0.8)' : '#047857' }]}>
@@ -297,7 +444,7 @@ export default function MultiAgentOrchestration() {
       >
         <Zap size={22} color={isProcessing ? 'rgba(255,255,255,0.25)' : '#fff'} />
         <Text style={[styles.execBtnText, isProcessing && { color: 'rgba(255,255,255,0.25)' }]}>
-          {isProcessing ? 'Processing Pipeline...' : 'Execute Live Pipeline'}
+          {isProcessing ? LOCAL_TEXTS.processing[l] : LOCAL_TEXTS.execute_pipeline[l]}
         </Text>
       </TouchableOpacity>
     </ScrollView>
@@ -307,29 +454,28 @@ export default function MultiAgentOrchestration() {
 const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 16, paddingBottom: 130, gap: 14 },
   subLabel: { fontFamily: 'JetBrainsMono_400Regular', fontSize: 9, color: colors.emergencyBlue, textTransform: 'uppercase', letterSpacing: 2 },
-  title: { fontFamily: 'Orbitron_700Bold', fontSize: 22, color: '#fff' },
+  title: { fontFamily: 'Orbitron_700Bold', fontSize: 22 },
   inputCard: { padding: 18, borderRadius: 24 },
-  inputTitle: { fontFamily: 'JetBrainsMono_400Regular', fontSize: 9, color: 'rgba(255,255,255,0.5)', textTransform: 'uppercase', letterSpacing: 2 },
-  textarea: { backgroundColor: 'rgba(0,0,0,0.4)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', borderRadius: 16, padding: 14, fontFamily: 'JetBrainsMono_400Regular', fontSize: 12, color: '#fff', minHeight: 80, textAlignVertical: 'top' },
+  inputTitle: { fontFamily: 'JetBrainsMono_400Regular', fontSize: 9, textTransform: 'uppercase', letterSpacing: 2 },
+  textarea: { backgroundColor: 'rgba(0,0,0,0.4)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', borderRadius: 16, padding: 14, fontFamily: 'JetBrainsMono_400Regular', fontSize: 12, minHeight: 80, textAlignVertical: 'top' },
   sendBtn: { position: 'absolute', bottom: 8, right: 8, width: 36, height: 36, borderRadius: 10, backgroundColor: colors.emergencyBlue, alignItems: 'center', justifyContent: 'center' },
   spinningLoader: { opacity: 0.8 },
   hubArea: { height: 200, alignItems: 'center', justifyContent: 'center' },
   concentricRing: { position: 'absolute', borderStyle: 'dashed' },
   hubCore: { width: 80, height: 80, borderRadius: 40, backgroundColor: '#0f172a', borderWidth: 4, borderColor: `${colors.emergencyBlue}50`, alignItems: 'center', justifyContent: 'center', shadowColor: colors.emergencyBlue, shadowOpacity: 0.3, shadowRadius: 20, shadowOffset: { width: 0, height: 0 } },
-  agentCard: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 24, borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)' },
+  agentCard: { flexDirection: 'row', alignItems: 'center', gap: 14, padding: 14, borderRadius: 24, borderWidth: 1 },
   agentCardActive: { borderColor: colors.emergencyBlue, backgroundColor: `${colors.emergencyBlue}08`, shadowColor: colors.emergencyBlue, shadowOpacity: 0.15, shadowRadius: 12, shadowOffset: { width: 0, height: 0 } },
   agentIcon: { width: 48, height: 48, borderRadius: 16, alignItems: 'center', justifyContent: 'center' },
-  agentName: { fontFamily: 'Inter_400Regular', fontSize: 13, fontWeight: '700', color: '#fff', textTransform: 'uppercase', letterSpacing: 0.5 },
+  agentName: { fontFamily: 'Inter_400Regular', fontSize: 13, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.5 },
   statusPill: { paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6 },
   statusText: { fontFamily: 'Inter_400Regular', fontSize: 8, fontWeight: '700' },
-  agentDesc: { fontFamily: 'Inter_400Regular', fontSize: 10, color: 'rgba(255,255,255,0.5)', lineHeight: 14 },
+  agentDesc: { fontFamily: 'Inter_400Regular', fontSize: 10, lineHeight: 14 },
   logsCard: { padding: 16, borderRadius: 24, gap: 6 },
   logsTitle: { fontFamily: 'Orbitron_700Bold', fontSize: 12, textTransform: 'uppercase', marginBottom: 6 },
   logItem: { fontFamily: 'JetBrainsMono_400Regular', fontSize: 10, lineHeight: 14 },
   jsonCard: { padding: 18, borderRadius: 24 },
   jsonTitle: { fontFamily: 'JetBrainsMono_400Regular', fontSize: 9, color: '#34D399', textTransform: 'uppercase', letterSpacing: 2 },
-  jsonText: { fontFamily: 'JetBrainsMono_400Regular', fontSize: 9, color: 'rgba(52,211,153,0.8)', lineHeight: 16 },
+  jsonText: { fontFamily: 'JetBrainsMono_400Regular', fontSize: 9, lineHeight: 16 },
   execBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, backgroundColor: colors.emergencyBlue, borderRadius: 24, paddingVertical: 18, marginBottom: 10, shadowColor: colors.emergencyBlue, shadowOpacity: 0.3, shadowRadius: 16, shadowOffset: { width: 0, height: 4 } },
   execBtnText: { fontFamily: 'Orbitron_700Bold', fontSize: 15, color: '#fff', textTransform: 'uppercase', letterSpacing: 1 },
 });
-

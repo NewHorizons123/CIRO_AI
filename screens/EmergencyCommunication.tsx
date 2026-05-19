@@ -7,6 +7,7 @@ import {
   Users, MessageSquare, Radio, ShieldCheck, Plus, Send,
   CheckCircle2, AlertTriangle, Volume2, Heart, Power, VolumeX,
 } from 'lucide-react-native';
+import { Audio } from 'expo-av';
 import { colors, getThemeColors } from '../constants/colors';
 import { glassCard, glassCardDark } from '../constants/styles';
 import { useThemeLanguage } from '../contexts/ThemeLanguageContext';
@@ -73,6 +74,46 @@ export default function EmergencyCommunication() {
   const tabUnderlineX = useRef(new Animated.Value(0)).current;
   const tabOrder: Array<'CIRCLE' | 'BROADCAST' | 'RADIO' | 'VOLUNTEERS'> = ['CIRCLE', 'BROADCAST', 'RADIO', 'VOLUNTEERS'];
   const [rowWidth, setRowWidth] = useState(0);
+
+  const soundRef = useRef<Audio.Sound | null>(null);
+
+  const stopSound = async () => {
+    try {
+      if (soundRef.current) {
+        await soundRef.current.stopAsync();
+        await soundRef.current.unloadAsync();
+        soundRef.current = null;
+      }
+    } catch (e) {
+      console.log('Error stopping radio sound', e);
+    }
+  };
+
+  const playSound = async () => {
+    try {
+      await stopSound();
+      if (!fmPower || !isAudioPlaying) return;
+
+      const sourceUri = activeOverride !== 'NONE'
+        ? 'https://www.soundjay.com/buttons/sounds/beep-07.mp3' // Emergency alert beep loop
+        : 'https://www.soundjay.com/misc/sounds/radio-static-1.mp3'; // Standard radio white noise
+
+      const { sound } = await Audio.Sound.createAsync(
+        { uri: sourceUri },
+        { shouldPlay: true, isLooping: true, volume: 0.25 }
+      );
+      soundRef.current = sound;
+    } catch (e) {
+      console.log('Error playing radio sound', e);
+    }
+  };
+
+  useEffect(() => {
+    playSound();
+    return () => {
+      stopSound();
+    };
+  }, [fmPower, isAudioPlaying, activeOverride]);
 
   const handleTabChange = (tab: typeof activeTab) => {
     setActiveTab(tab);
@@ -349,7 +390,11 @@ export default function EmergencyCommunication() {
             </View>
             <TouchableOpacity 
               style={[styles.powerBtn, { backgroundColor: fmPower ? 'rgba(52,211,153,0.15)' : 'rgba(239,68,68,0.15)', borderColor: fmPower ? '#34D399' : colors.emergencyRed }]}
-              onPress={() => setFmPower(!fmPower)}
+              onPress={() => {
+                const next = !fmPower;
+                setFmPower(next);
+                setIsAudioPlaying(next);
+              }}
               activeOpacity={0.7}
             >
               <Power size={20} color={fmPower ? '#34D399' : colors.emergencyRed} />
@@ -722,7 +767,7 @@ const styles = StyleSheet.create({
   safetyMeta: { fontFamily: 'JetBrainsMono_400Regular', fontSize: 9, color: 'rgba(255,255,255,0.45)', marginTop: 2 },
   safetyBtn: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 12, borderWidth: 1 },
   safetyBtnText: { fontFamily: 'Inter_400Regular', fontSize: 10, fontWeight: '700', textTransform: 'uppercase' },
-  tabRow: { flexDirection: 'row', gap: 20, borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)', paddingBottom: 8 },
+  tabRow: { flexDirection: 'row', borderBottomWidth: 1, borderBottomColor: 'rgba(255,255,255,0.06)', paddingBottom: 8 },
   tabBtn: { flex: 1, alignItems: 'center', paddingBottom: 12 },
   tabText: { fontFamily: 'Inter_400Regular', fontSize: 10, fontWeight: '700', color: 'rgba(255,255,255,0.25)', textTransform: 'uppercase', letterSpacing: 2 },
   tabUnderline: { position: 'absolute', bottom: 0, left: 0, height: 2, backgroundColor: colors.emergencyBlue, borderRadius: 1 },

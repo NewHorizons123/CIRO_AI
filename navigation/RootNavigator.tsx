@@ -1,19 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import {
-  View, TouchableOpacity, StyleSheet, Keyboard,
+  View, TouchableOpacity, StyleSheet, Keyboard, Text,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
-import {
-  NavigationContainer,
-  useNavigation,
-} from '@react-navigation/native';
+import { NavigationContainer, useNavigation } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { BlurView } from 'expo-blur';
-import Animated, {
-  useSharedValue, withRepeat, withSequence, withTiming, useAnimatedStyle, Easing,
-} from 'react-native-reanimated';
-import { Shield, Map as MapIcon, Radio, Cpu, Bot } from 'lucide-react-native';
+import { Shield, Map as MapIcon, Cpu, Bot } from 'lucide-react-native';
 
 import { colors } from '../constants/colors';
 import { TopBar, MenuModal } from './AppShell';
@@ -22,45 +16,39 @@ import HomeDashboard from '../screens/HomeDashboard';
 import AICrisisAssistant from '../screens/AICrisisAssistant';
 import CrisisDetectionAnalysis from '../screens/CrisisDetectionAnalysis';
 import RuralSOSReporting from '../screens/RuralSOSReporting';
-import YOLODetection from '../screens/YOLODetection';
 import LiveCrisisMap from '../screens/LiveCrisisMap';
 import MultiAgentOrchestration from '../screens/MultiAgentOrchestration';
 import EmergencyCommunication from '../screens/EmergencyCommunication';
 import UserProfileScreen from '../screens/UserProfileScreen';
+import FireSOSReporting from '../screens/FireSOSReporting';
 import { useThemeLanguage } from '../contexts/ThemeLanguageContext';
+import OnboardingGuide from '../components/OnboardingGuide';
+
+export const OnboardingEvents = {
+  listeners: [] as (() => void)[],
+  subscribe(cb: () => void) {
+    this.listeners.push(cb);
+    return () => {
+      this.listeners = this.listeners.filter(l => l !== cb);
+    };
+  },
+  trigger() {
+    this.listeners.forEach(cb => cb());
+  }
+};
 
 const Stack = createStackNavigator();
 
-function SOSButton({ onPress }: { onPress: () => void }) {
-  const scale = useSharedValue(1);
-  useEffect(() => {
-    scale.value = withRepeat(
-      withSequence(
-        withTiming(1.1, { duration: 700, easing: Easing.inOut(Easing.ease) }),
-        withTiming(1.0, { duration: 700, easing: Easing.inOut(Easing.ease) }),
-      ),
-      -1,
-    );
-  }, []);
-  const animStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-  return (
-    <TouchableOpacity onPress={onPress} style={styles.sosBtnWrapper} activeOpacity={0.85}>
-      <Animated.View style={[styles.sosBtn, animStyle]}>
-        <Radio size={26} color="#fff" />
-      </Animated.View>
-    </TouchableOpacity>
-  );
-}
-
-// FloatingTabBar uses NO navigation hooks - uses callback instead
-function FloatingTabBar({ onNavigate, currentRoute }: { onNavigate: (r: string) => void; currentRoute: string }) {
+// FloatingTabBar with Center SOS button navigating directly to RuralSOSReporting
+function FloatingTabBar({ currentRoute }: { currentRoute: string }) {
+  const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
 
   const tabs = [
-    { key: 'Home', Icon: Shield },
+    { key: 'HomeDashboard', Icon: Shield },
     { key: 'MapCoordination', Icon: MapIcon },
     { key: '__SOS__', Icon: null },
-    { key: 'Orchestration', Icon: Cpu },
+    { key: 'MultiAgentOrchestration', Icon: Cpu },
     { key: 'AIAssistant', Icon: Bot },
   ];
 
@@ -72,33 +60,43 @@ function FloatingTabBar({ onNavigate, currentRoute }: { onNavigate: (r: string) 
         style={[StyleSheet.absoluteFill, { borderRadius: 22, overflow: 'hidden' }]}
       />
       <View style={styles.tabBarInner}>
-      {tabs.map((tab) => {
-        if (tab.key === '__SOS__') {
+        {tabs.map((tab) => {
+          if (tab.key === '__SOS__') {
+            return (
+              <TouchableOpacity
+                key="sos"
+                style={styles.sosButton}
+                onPress={() => navigation.navigate('RuralSOSReporting')}
+                hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                activeOpacity={0.85}
+              >
+                <LinearGradient
+                  colors={['#FF3B3B', '#CC0000']}
+                  style={styles.sosGradient}
+                >
+                  <Text style={styles.sosText}>SOS</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            );
+          }
+          const isActive = currentRoute === tab.key;
+          const { Icon } = tab;
           return (
-            <SOSButton
-              key="sos"
-              onPress={() => onNavigate('RuralSOS')}
-            />
+            <TouchableOpacity
+              key={tab.key}
+              style={[styles.tabBtn, isActive && styles.tabBtnActive]}
+              onPress={() => navigation.navigate(tab.key)}
+              activeOpacity={0.7}
+            >
+              {Icon && (
+                <Icon
+                  size={22}
+                  color={isActive ? colors.emergencyBlue : 'rgba(255,255,255,0.4)'}
+                />
+              )}
+            </TouchableOpacity>
           );
-        }
-        const isActive = currentRoute === tab.key;
-        const { Icon } = tab;
-        return (
-          <TouchableOpacity
-            key={tab.key}
-            style={[styles.tabBtn, isActive && styles.tabBtnActive]}
-            onPress={() => onNavigate(tab.key)}
-            activeOpacity={0.7}
-          >
-            {Icon && (
-              <Icon
-                size={22}
-                color={isActive ? colors.emergencyBlue : 'rgba(255,255,255,0.4)'}
-              />
-            )}
-          </TouchableOpacity>
-        );
-      })}
+        })}
       </View>
     </View>
   );
@@ -138,9 +136,14 @@ function ScreenWrapper({
         onClose={() => setMenuVisible(false)}
         onNavigate={(screen) => {
           setMenuVisible(false);
-          navigation.navigate(screen as any);
+          let target = screen;
+          if (screen === 'Home') target = 'HomeDashboard';
+          else if (screen === 'CrisisDetection') target = 'YOLODetection';
+          else if (screen === 'RuralSOS') target = 'RuralSOSReporting';
+          else if (screen === 'Orchestration') target = 'MultiAgentOrchestration';
+          navigation.navigate(target as any);
         }}
-        currentRoute={routeName ?? 'Home'}
+        currentRoute={routeName ?? 'HomeDashboard'}
         onLogout={onLogout}
       />
       <View style={{ flex: 1, marginTop: topBarHeight }}>
@@ -150,21 +153,31 @@ function ScreenWrapper({
   );
 }
 
-const HomeScreen        = ({ onLogout }: any) => <ScreenWrapper routeName="Home" onLogout={onLogout}><HomeDashboard /></ScreenWrapper>;
-const AIAssistantScreen = ({ onLogout }: any) => <ScreenWrapper canGoBack routeName="AIAssistant" onLogout={onLogout}><AICrisisAssistant /></ScreenWrapper>;
-const CrisisScreen      = ({ onLogout }: any) => <ScreenWrapper canGoBack routeName="CrisisDetection" onLogout={onLogout}><CrisisDetectionAnalysis /></ScreenWrapper>;
-const RuralSOSScreen    = ({ onLogout }: any) => <ScreenWrapper canGoBack routeName="RuralSOS" onLogout={onLogout}><RuralSOSReporting /></ScreenWrapper>;
-const YOLOScreen        = ({ onLogout }: any) => <ScreenWrapper canGoBack routeName="YOLODetection" onLogout={onLogout}><YOLODetection /></ScreenWrapper>;
-const MapScreen         = ({ onLogout }: any) => <ScreenWrapper canGoBack routeName="MapCoordination" onLogout={onLogout}><LiveCrisisMap /></ScreenWrapper>;
-const OrchScreen        = ({ onLogout }: any) => <ScreenWrapper canGoBack routeName="Orchestration" onLogout={onLogout}><MultiAgentOrchestration /></ScreenWrapper>;
-const CommScreen        = ({ onLogout }: any) => <ScreenWrapper canGoBack routeName="Communication" onLogout={onLogout}><EmergencyCommunication /></ScreenWrapper>;
-const UserProfileScreenWrap = ({ onLogout }: any) => <ScreenWrapper canGoBack routeName="UserProfile" onLogout={onLogout}><UserProfileScreen /></ScreenWrapper>;
+// Dynamic Higher-Order Component wrap helper to satisfy ScreenWrapper constraints
+function wrapScreen(name: string, Component: React.ComponentType<any>, canGoBack = false) {
+  return (props: any) => (
+    <ScreenWrapper routeName={name} canGoBack={canGoBack} onLogout={props.onLogout}>
+      <Component {...props} />
+    </ScreenWrapper>
+  );
+}
 
-// AppInner manages route state itself — no useNavigationState needed
+const HomeDashboardWrap = wrapScreen('HomeDashboard', HomeDashboard);
+const YOLODetectionWrap = wrapScreen('YOLODetection', CrisisDetectionAnalysis, true);
+const RuralSOSReportingWrap = wrapScreen('RuralSOSReporting', RuralSOSReporting, true);
+const MapCoordinationWrap = wrapScreen('MapCoordination', LiveCrisisMap, true);
+const AIAssistantWrap = wrapScreen('AIAssistant', AICrisisAssistant, true);
+const CommunicationWrap = wrapScreen('Communication', EmergencyCommunication, true);
+const MultiAgentOrchestrationWrap = wrapScreen('MultiAgentOrchestration', MultiAgentOrchestration, true);
+const UserProfileWrap = wrapScreen('UserProfile', UserProfileScreen, true);
+const FireSOSWrap = wrapScreen('FireSOS', FireSOSReporting, true);
+
+// AppInner manages route state and only renders tab bar on the 5 main screens
 function AppInner({ onLogout }: { onLogout: () => void }) {
-  const [currentRoute, setCurrentRoute] = useState('Home');
+  const [ready, setReady] = useState(false);
+  const [currentRoute, setCurrentRoute] = useState('HomeDashboard');
   const [keyboardVisible, setKeyboardVisible] = useState(false);
-  const navigation = useNavigation<any>();
+  const [resetTrigger, setResetTrigger] = useState(false);
 
   useEffect(() => {
     const showSub = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
@@ -175,44 +188,75 @@ function AppInner({ onLogout }: { onLogout: () => void }) {
     };
   }, []);
 
-  const handleNavigate = (screen: string) => {
-    setCurrentRoute(screen);
-    navigation.navigate(screen as any);
-  };
+  useEffect(() => {
+    const unsubscribe = OnboardingEvents.subscribe(() => {
+      setResetTrigger(p => !p);
+    });
+    return unsubscribe;
+  }, []);
 
-  const mainTabs = ['Home', 'MapCoordination', 'Orchestration', 'AIAssistant', 'RuralSOS'];
-  const showTabBar = mainTabs.includes(currentRoute) && !keyboardVisible;
+  const TAB_SCREENS = [
+    'HomeDashboard',
+    'MapCoordination',
+    'AIAssistant',
+    'Communication',
+    'MultiAgentOrchestration',
+  ];
+
+  const showTabBar = TAB_SCREENS.includes(currentRoute) && !keyboardVisible;
 
   return (
     <View style={{ flex: 1 }}>
-      <Stack.Navigator
-        screenOptions={{
-          headerShown: false,
-          cardStyle: { backgroundColor: colors.bgDark },
-          cardOverlayEnabled: false,
+      <NavigationContainer
+        onReady={() => setReady(true)}
+        onStateChange={(state) => {
+          const getActiveRouteName = (navState: any): string => {
+            if (!navState) return 'HomeDashboard';
+            const route = navState.routes[navState.index];
+            if (route.state) {
+              return getActiveRouteName(route.state);
+            }
+            return route.name;
+          };
+          const routeName = getActiveRouteName(state);
+          if (routeName) setCurrentRoute(routeName);
         }}
       >
-        <Stack.Screen name="Home">{(props) => <HomeScreen {...props} onLogout={onLogout} />}</Stack.Screen>
-        <Stack.Screen name="AIAssistant">{(props) => <AIAssistantScreen {...props} onLogout={onLogout} />}</Stack.Screen>
-        <Stack.Screen name="CrisisDetection">{(props) => <CrisisScreen {...props} onLogout={onLogout} />}</Stack.Screen>
-        <Stack.Screen name="RuralSOS">{(props) => <RuralSOSScreen {...props} onLogout={onLogout} />}</Stack.Screen>
-        <Stack.Screen name="YOLODetection">{(props) => <YOLOScreen {...props} onLogout={onLogout} />}</Stack.Screen>
-        <Stack.Screen name="MapCoordination">{(props) => <MapScreen {...props} onLogout={onLogout} />}</Stack.Screen>
-        <Stack.Screen name="Orchestration">{(props) => <OrchScreen {...props} onLogout={onLogout} />}</Stack.Screen>
-        <Stack.Screen name="Communication">{(props) => <CommScreen {...props} onLogout={onLogout} />}</Stack.Screen>
-        <Stack.Screen name="UserProfile">{(props) => <UserProfileScreenWrap {...props} onLogout={onLogout} />}</Stack.Screen>
-      </Stack.Navigator>
-      {showTabBar && <FloatingTabBar onNavigate={handleNavigate} currentRoute={currentRoute} />}
+        <Stack.Navigator
+          screenOptions={{
+            headerShown: false,
+            cardStyle: { backgroundColor: colors.bgDark },
+            cardOverlayEnabled: false,
+            animation: 'fade',
+          }}
+          initialRouteName="HomeDashboard"
+        >
+          <Stack.Screen name="HomeDashboard">{(props) => <HomeDashboardWrap {...props} onLogout={onLogout} />}</Stack.Screen>
+          <Stack.Screen name="YOLODetection">{(props) => <YOLODetectionWrap {...props} onLogout={onLogout} />}</Stack.Screen>
+          <Stack.Screen name="RuralSOSReporting">{(props) => <RuralSOSReportingWrap {...props} onLogout={onLogout} />}</Stack.Screen>
+          <Stack.Screen name="MapCoordination">{(props) => <MapCoordinationWrap {...props} onLogout={onLogout} />}</Stack.Screen>
+          <Stack.Screen name="AIAssistant">{(props) => <AIAssistantWrap {...props} onLogout={onLogout} />}</Stack.Screen>
+          <Stack.Screen name="Communication">{(props) => <CommunicationWrap {...props} onLogout={onLogout} />}</Stack.Screen>
+          <Stack.Screen name="MultiAgentOrchestration">{(props) => <MultiAgentOrchestrationWrap {...props} onLogout={onLogout} />}</Stack.Screen>
+          <Stack.Screen name="UserProfile">{(props) => <UserProfileWrap {...props} onLogout={onLogout} />}</Stack.Screen>
+          <Stack.Screen name="FireSOS">{(props) => <FireSOSWrap {...props} onLogout={onLogout} />}</Stack.Screen>
+          <Stack.Screen name="Orchestration">{(props) => <MultiAgentOrchestrationWrap {...props} onLogout={onLogout} />}</Stack.Screen>
+          <Stack.Screen name="CrisisDetection">{(props) => <YOLODetectionWrap {...props} onLogout={onLogout} />}</Stack.Screen>
+          <Stack.Screen name="RuralSOS">{(props) => <RuralSOSReportingWrap {...props} onLogout={onLogout} />}</Stack.Screen>
+          <Stack.Screen name="Home">{(props) => <HomeDashboardWrap {...props} onLogout={onLogout} />}</Stack.Screen>
+        </Stack.Navigator>
+
+        {ready && showTabBar && (
+          <FloatingTabBar currentRoute={currentRoute} />
+        )}
+      </NavigationContainer>
+      <OnboardingGuide onComplete={() => {}} triggerReset={resetTrigger} />
     </View>
   );
 }
 
 export default function RootNavigator({ onLogout }: { onLogout: () => void }) {
-  return (
-    <NavigationContainer>
-      <AppInner onLogout={onLogout} />
-    </NavigationContainer>
-  );
+  return <AppInner onLogout={onLogout} />;
 }
 
 const styles = StyleSheet.create({
@@ -225,14 +269,13 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.15)',
     backgroundColor: 'rgba(10, 22, 40, 0.65)',
-    // Removed overflow: 'hidden' to allow SOS button to pop out!
   },
   tabBarInner: {
     flex: 1,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-around',
-    borderRadius: 22, // Keep inner contents clipped
+    borderRadius: 22,
   },
   tabBtn: {
     flex: 1,
@@ -243,24 +286,33 @@ const styles = StyleSheet.create({
   tabBtnActive: {
     backgroundColor: 'rgba(255,255,255,0.1)',
   },
-  sosBtnWrapper: {
+  sosButton: {
     marginTop: -24,
     alignItems: 'center',
-    paddingHorizontal: 6,
+    justifyContent: 'center',
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    shadowColor: '#FF3B3B',
+    shadowOffset: { width: 0, height: 0 },
+    shadowOpacity: 0.6,
+    shadowRadius: 15,
+    elevation: 10,
   },
-  sosBtn: {
-    width: 58,
-    height: 58,
-    borderRadius: 29,
-    backgroundColor: '#FF3B30',
+  sosGradient: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#FF3B30',
-    shadowOffset: { width: 0, height: 0 },
-    shadowOpacity: 0.65,
-    shadowRadius: 18,
-    elevation: 18,
     borderWidth: 3,
-    borderColor: 'rgba(255,255,255,0.18)',
+    borderColor: 'rgba(255,255,255,0.2)',
+  },
+  sosText: {
+    color: '#fff',
+    fontFamily: 'Orbitron_700Bold',
+    fontSize: 12,
+    fontWeight: '900',
+    letterSpacing: 0.5,
   },
 });
