@@ -459,8 +459,9 @@ While highly functional, the CIRO AI prototype has the following technical limit
 
 Developed with passion by a dedicated engineering team for the **Google AI Seekho 2026 Hackathon (Pakistan)**:
 
-*   **Ahmed** — Lead Systems Architect & React Native Mobile Developer
-*   **Co-Pilot AI Engine** — Developer Pair Programmer & Structural Code Generator
+*   **Aadil Memon** — Team Lead, Full Stack AI Developer & Agentic AI Developer
+*   **Muskaan Fayaz** — AI Agentic Developer (Team Member 1)
+*   **Afaq ul Islam** — Front End & React Native Developer (Team Member 2)
 
 *A special thanks to the Google AI Seekho team for providing the technical foundation to build humanitarian solutions utilizing the power of Gemini.*
 
