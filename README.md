@@ -1,4 +1,4 @@
-# 🌊 CIRO AI — Crisis Intelligence & Response Orchestrator
+# 🌊 CIRO AI - Crisis Intelligence & Response Orchestrator
 ### *Humanitarian Emergency Intelligence & Multi-Agent Response Operating System*
 
 [![Expo Go Compatibility](https://img.shields.io/badge/Expo-v54.0.0-blue?style=flat-square&logo=expo&logoColor=white)](https://expo.dev/)
@@ -14,7 +14,7 @@
 **CIRO AI** (Crisis Intelligence & Response Orchestrator) is a world-class, multi-agent humanitarian emergency intelligence operating system engineered specifically for flood crisis coordination and tactical response management in Pakistan.
 
 ### 🎯 The Mission
-In extreme environmental crises—such as the devastating monsoon flash floods across Sindh, Punjab, and KPK—response timelines are crippled by fragmented communications, offline sectors, and static relief routing. **CIRO AI** acts as a unified cognitive bridge, synthesizing unstructured crisis inputs, satellite coordinates, dynamic weather telemetries, and localized multi-agent workflows into a responsive, mobile-first emergency dashboard.
+In extreme environmental crises, such as the devastating monsoon flash floods across Sindh, Punjab, and KPK, response timelines are crippled by fragmented communications, offline sectors, and static relief routing. **CIRO AI** acts as a unified cognitive bridge, synthesizing unstructured crisis inputs, satellite coordinates, dynamic weather telemetries, and localized multi-agent workflows into a responsive, mobile-first emergency dashboard.
 
 ### 💡 Key Value Proposition
 *   **Cognitive Bridge**: Transforms unstructured disaster inputs (e.g., raw SMS distress signals, distress radio feeds) into actionable structured emergency assets.
@@ -459,9 +459,9 @@ While highly functional, the CIRO AI prototype has the following technical limit
 
 Developed with passion by a dedicated engineering team for the **Google AI Seekho 2026 Hackathon (Pakistan)**:
 
-*   **Aadil Memon** — Team Lead, Full Stack AI Developer & Agentic AI Developer
-*   **Muskaan Fayaz** — AI Agentic Developer (Team Member 1)
-*   **Afaq ul Islam** — Front End & React Native Developer (Team Member 2)
+*   **Aadil Memon**: Team Lead, Full Stack AI Developer & Agentic AI Developer
+*   **Muskaan Fayaz**: AI Agentic Developer (Team Member 1)
+*   **Afaq ul Islam**: Front End & React Native Developer (Team Member 2)
 
 *A special thanks to the Google AI Seekho team for providing the technical foundation to build humanitarian solutions utilizing the power of Gemini.*
 
