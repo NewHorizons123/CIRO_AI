@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  View, TouchableOpacity, StyleSheet, Keyboard, Text,
+  View, TouchableOpacity, StyleSheet, Keyboard, Text, Alert,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { NavigationContainer, useNavigation } from '@react-navigation/native';
@@ -66,7 +66,17 @@ function FloatingTabBar({ currentRoute }: { currentRoute: string }) {
               <TouchableOpacity
                 key="sos"
                 style={styles.sosButton}
-                onPress={() => navigation.navigate('RuralSOSReporting')}
+                onPress={() => {
+                  Alert.alert(
+                    'Select Emergency Type',
+                    'What kind of emergency are you reporting?',
+                    [
+                      { text: 'Flood / Rural SOS', onPress: () => navigation.navigate('RuralSOSReporting') },
+                      { text: 'Fire SOS', onPress: () => navigation.navigate('FireSOS') },
+                      { text: 'Cancel', style: 'cancel' },
+                    ]
+                  );
+                }}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
                 activeOpacity={0.85}
               >
@@ -240,10 +250,6 @@ function AppInner({ onLogout }: { onLogout: () => void }) {
           <Stack.Screen name="MultiAgentOrchestration">{(props) => <MultiAgentOrchestrationWrap {...props} onLogout={onLogout} />}</Stack.Screen>
           <Stack.Screen name="UserProfile">{(props) => <UserProfileWrap {...props} onLogout={onLogout} />}</Stack.Screen>
           <Stack.Screen name="FireSOS">{(props) => <FireSOSWrap {...props} onLogout={onLogout} />}</Stack.Screen>
-          <Stack.Screen name="Orchestration">{(props) => <MultiAgentOrchestrationWrap {...props} onLogout={onLogout} />}</Stack.Screen>
-          <Stack.Screen name="CrisisDetection">{(props) => <YOLODetectionWrap {...props} onLogout={onLogout} />}</Stack.Screen>
-          <Stack.Screen name="RuralSOS">{(props) => <RuralSOSReportingWrap {...props} onLogout={onLogout} />}</Stack.Screen>
-          <Stack.Screen name="Home">{(props) => <HomeDashboardWrap {...props} onLogout={onLogout} />}</Stack.Screen>
         </Stack.Navigator>
 
         {ready && showTabBar && (

@@ -172,6 +172,11 @@ export default function MultiAgentOrchestration() {
   } = useOrchestrationEngine();
 
   const [incidentInput, setIncidentInput] = useState('');
+  const [weatherSeverity, setWeatherSeverity] = useState<'CLEAR'|'MODERATE'|'HEAVY'|'EXTREME'>('HEAVY');
+  const [trafficCongestion, setTrafficCongestion] = useState<'NORMAL'|'MODERATE'|'SEVERE'|'GRIDLOCK'>('SEVERE');
+  const [emergencyCallCount, setEmergencyCallCount] = useState(14);
+  const [citizenReports, setCitizenReports] = useState(23);
+  const [conflictingSignal, setConflictingSignal] = useState(false);
 
   // Extract Route parameters for Hackathon Demo Trigger
   const demoIncident = route.params?.demoIncident;
@@ -231,7 +236,8 @@ export default function MultiAgentOrchestration() {
     runEmergencyPipeline(
       incidentInput,
       { lat: 27.3452, lng: 68.9921 },
-      ['flood_water', 'stranded_person']
+      ['flood_water', 'stranded_person'],
+      { weatherSeverity, trafficCongestion, emergencyCallCount, citizenReports, conflictingSignal }
     );
   };
 
@@ -293,6 +299,94 @@ export default function MultiAgentOrchestration() {
               <Send size={16} color="#fff" />
             )}
           </TouchableOpacity>
+        </View>
+      </View>
+
+      {/* Signal Panel */}
+      <View style={{ padding: 18, borderRadius: 24, backgroundColor: tc.cardBg, borderColor: tc.cardBorder, borderWidth: 1, gap: 12 }}>
+        <Text style={{ fontFamily: 'JetBrainsMono_400Regular', fontSize: 10, color: colors.emergencyBlue || '#007AFF', fontWeight: 'bold', textTransform: 'uppercase', letterSpacing: 2 }}>LIVE SIGNAL INPUTS</Text>
+
+        {/* Weather row */}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={{ color: tc.text, fontSize: 12, fontFamily: 'Inter_500Medium' }}>Weather Severity</Text>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {(['CLEAR','MODERATE','HEAVY','EXTREME'] as const).map(v => (
+              <TouchableOpacity key={v} onPress={() => setWeatherSeverity(v)}
+                style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, borderWidth: 1,
+                  borderColor: weatherSeverity === v ? (colors.emergencyBlue || '#007AFF') : tc.cardBorder,
+                  backgroundColor: weatherSeverity === v ? `${colors.emergencyBlue || '#007AFF'}20` : 'transparent' }}>
+                <Text style={{ fontSize: 9, fontFamily: 'Inter_400Regular', color: weatherSeverity === v ? (colors.emergencyBlue || '#007AFF') : tc.mutedText }}>{v}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Traffic row */}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+          <Text style={{ color: tc.text, fontSize: 12, fontFamily: 'Inter_500Medium' }}>Traffic Status</Text>
+          <View style={{ flexDirection: 'row', gap: 6 }}>
+            {(['NORMAL','MODERATE','SEVERE','GRIDLOCK'] as const).map(v => (
+              <TouchableOpacity key={v} onPress={() => setTrafficCongestion(v)}
+                style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, borderWidth: 1,
+                  borderColor: trafficCongestion === v ? (colors.emergencyOrange || '#FF9500') : tc.cardBorder,
+                  backgroundColor: trafficCongestion === v ? `${colors.emergencyOrange || '#FF9500'}20` : 'transparent' }}>
+                <Text style={{ fontSize: 9, fontFamily: 'Inter_400Regular', color: trafficCongestion === v ? (colors.emergencyOrange || '#FF9500') : tc.mutedText }}>{v}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        </View>
+
+        {/* Counts row */}
+        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+          <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: tc.cardBgDark, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: tc.cardBorder }}>
+            <View>
+              <Text style={{ fontSize: 14, fontWeight: 'bold', color: tc.text }}>{emergencyCallCount}</Text>
+              <Text style={{ fontSize: 9, color: tc.mutedText, fontFamily: 'Inter_400Regular' }}>Emergency Calls</Text>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 4 }}>
+              <TouchableOpacity onPress={() => setEmergencyCallCount(Math.max(0, emergencyCallCount - 1))} style={{ width: 24, height: 24, borderRadius: 6, backgroundColor: tc.cardBg, borderWidth: 1, borderColor: tc.cardBorder, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: tc.text, fontWeight: 'bold' }}>−</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => setEmergencyCallCount(emergencyCallCount + 1)} style={{ width: 24, height: 24, borderRadius: 6, backgroundColor: tc.cardBg, borderWidth: 1, borderColor: tc.cardBorder, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: tc.text, fontWeight: 'bold' }}>+</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+          <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: tc.cardBgDark, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: tc.cardBorder }}>
+            <View>
+              <Text style={{ fontSize: 14, fontWeight: 'bold', color: tc.text }}>{citizenReports}</Text>
+              <Text style={{ fontSize: 9, color: tc.mutedText, fontFamily: 'Inter_400Regular' }}>Citizen Reports</Text>
+            </View>
+            <View style={{ flexDirection: 'row', gap: 4 }}>
+              <TouchableOpacity onPress={() => setCitizenReports(Math.max(0, citizenReports - 1))} style={{ width: 24, height: 24, borderRadius: 6, backgroundColor: tc.cardBg, borderWidth: 1, borderColor: tc.cardBorder, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: tc.text, fontWeight: 'bold' }}>−</Text>
+              </TouchableOpacity>
+              <TouchableOpacity onPress={() => setCitizenReports(citizenReports + 1)} style={{ width: 24, height: 24, borderRadius: 6, backgroundColor: tc.cardBg, borderWidth: 1, borderColor: tc.cardBorder, alignItems: 'center', justifyContent: 'center' }}>
+                <Text style={{ color: tc.text, fontWeight: 'bold' }}>+</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+
+        <TouchableOpacity onPress={() => setConflictingSignal(v => !v)}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingTop: 8, borderTopWidth: 0.5, borderTopColor: tc.cardBorder }}>
+          <View style={{ width: 16, height: 16, borderRadius: 4, borderWidth: 1, borderColor: conflictingSignal ? (colors.emergencyRed || '#FF3B3B') : tc.cardBorder, backgroundColor: conflictingSignal ? `${colors.emergencyRed || '#FF3B3B'}20` : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
+            {conflictingSignal && <View style={{ width: 8, height: 8, borderRadius: 2, backgroundColor: colors.emergencyRed || '#FF3B3B' }} />}
+          </View>
+          <Text style={{ fontSize: 11, fontFamily: 'Inter_400Regular', color: tc.text }}>
+            Simulate conflicting signal (field report contradicts weather data)
+          </Text>
+        </TouchableOpacity>
+      </View>
+
+      {/* Concurrent Incident Card */}
+      <View style={{ padding: 14, borderRadius: 20, backgroundColor: tc.cardBg, borderColor: tc.cardBorder, borderWidth: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={{ fontFamily: 'Orbitron_700Bold', fontSize: 10, color: colors.emergencyOrange || '#FF9500', textTransform: 'uppercase', letterSpacing: 1.5 }}>Concurrent Incident — Lower Priority</Text>
+          <Text style={{ color: tc.mutedText, fontSize: 11, fontFamily: 'Inter_400Regular' }}>Heatwave alert · DHA Karachi · MODERATE · Resources: 30% allocated</Text>
+        </View>
+        <View style={{ paddingHorizontal: 8, paddingVertical: 4, borderRadius: 6, backgroundColor: `${colors.emergencyOrange || '#FF9500'}20` }}>
+          <Text style={{ fontSize: 9, fontFamily: 'Orbitron_700Bold', color: colors.emergencyOrange || '#FF9500' }}>ACTIVE</Text>
         </View>
       </View>
 

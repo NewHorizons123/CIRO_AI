@@ -21,25 +21,19 @@ interface Message {
 export default function AICrisisAssistant() {
   const { t, lang, theme } = useThemeLanguage();
   const tc = getThemeColors(theme);
-  const { profile } = useUserContext();
+  const { profile, chatMessages, setChatMessages } = useUserContext();
   const insets = useSafeAreaInsets();
-  const [messages, setMessages] = useState<Message[]>([
-    { id: '1', text: t('ai_initial_message'), sender: 'ai', timestamp: new Date() },
-  ]);
+  const initialMessage = { id: '1', text: t('ai_initial_message'), sender: 'ai' as const, timestamp: new Date() };
+  const messages: Message[] = chatMessages.length > 0 ? chatMessages as Message[] : [initialMessage];
+  const setMessages = (updater: any) => {
+    const next = typeof updater === 'function' ? updater(messages) : updater;
+    setChatMessages(next);
+  };
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [severity, setSeverity] = useState<'LOW' | 'MODERATE' | 'HIGH' | 'CRITICAL'>('LOW');
   const [keyboardVisible, setKeyboardVisible] = useState(false);
   const flatRef = useRef<FlatList>(null);
-
-  useEffect(() => {
-    const showSub = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
-    const hideSub = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
-    return () => {
-      showSub.remove();
-      hideSub.remove();
-    };
-  }, []);
 
   // Typing indicator bounce animations
   const dot1 = useRef(new Animated.Value(0)).current;
@@ -59,6 +53,21 @@ export default function AICrisisAssistant() {
     bounce(dot2, 150);
     bounce(dot3, 300);
   }, [isLoading]);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      () => setKeyboardVisible(true)
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => setKeyboardVisible(false)
+    );
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, []);
 
   const handleSend = async () => {
     if (!input.trim() || isLoading) return;
@@ -136,101 +145,94 @@ export default function AICrisisAssistant() {
     <KeyboardAvoidingView
       style={{ flex: 1 }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
-      keyboardVerticalOffset={Platform.OS === 'ios' ? 80 : 0}
+      keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
     >
-      <View style={{ flex: 1 }}>
-        <View style={[styles.chatHeader, { backgroundColor: headerBg, borderBottomColor: tc.cardBorder }]}>
-          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-            <View style={styles.botAvatar}><Bot size={22} color="#fff" /></View>
-            <View>
-              <Text style={[styles.chatTitle, { color: headerText }]}>CIRO Intelligence</Text>
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
-                <View style={styles.greenDot} />
-                <Text style={[styles.chatSub, { color: chatSubText }]}>ACTIVE NODE: {profile.city ? profile.city.toUpperCase() : 'PAKISTAN'}</Text>
-              </View>
+      <View style={[styles.chatHeader, { backgroundColor: headerBg, borderBottomColor: tc.cardBorder }]}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
+          <View style={styles.botAvatar}><Bot size={22} color="#fff" /></View>
+          <View>
+            <Text style={[styles.chatTitle, { color: headerText }]}>CIRO Intelligence</Text>
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
+              <View style={styles.greenDot} />
+              <Text style={[styles.chatSub, { color: chatSubText }]}>ACTIVE NODE: {profile.city ? profile.city.toUpperCase() : 'PAKISTAN'}</Text>
             </View>
           </View>
         </View>
-
-        {/* HUD Bar */}
-        <View style={styles.hud}>
-          <View style={[styles.hudPill, { borderColor: `${severityColor}50`, backgroundColor: `${severityColor}12` }]}>
-            <ShieldAlert size={13} color={severityColor} />
-            <Text style={[styles.hudLabel, { color: tc.mutedText }]}>Severity</Text>
-            <Text style={[styles.hudValue, { color: severityColor }]}>{severity}</Text>
-          </View>
-          <View style={[styles.hudPill, { borderColor: tc.cardBorder, backgroundColor: tc.cardBg }]}>
-            <Zap size={13} color={colors.emergencyBlue} />
-            <Text style={[styles.hudLabel, { color: tc.mutedText }]}>Confidence</Text>
-            {/* CORRECTION 7: confidence is static */}
-            <Text style={[styles.hudValue, { color: colors.emergencyBlue }]}>94.2%</Text>
-          </View>
-        </View>
-
-        {/* Messages with tap-to-dismiss background touchable */}
-        <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
-          <View style={{ flex: 1 }}>
-            <FlatList
-              ref={flatRef}
-              data={messages}
-              keyExtractor={m => m.id}
-              renderItem={renderMessage}
-              contentContainerStyle={styles.msgList}
-              onContentSizeChange={() => flatRef.current?.scrollToEnd({ animated: true })}
-              ListFooterComponent={isLoading ? (
-                <View style={styles.msgRowLeft}>
-                  <View style={styles.avatarAI}><Bot size={16} color="#fff" /></View>
-                  <View style={[styles.bubble, styles.bubbleAI, { flexDirection: 'row', gap: 4, paddingVertical: 14 }]}>
-                    {[dot1, dot2, dot3].map((d, i) => (
-                      <Animated.View key={i} style={[styles.typingDot, { transform: [{ translateY: d }], backgroundColor: severityColor }]} />
-                    ))}
-                  </View>
-                </View>
-              ) : null}
-            />
-          </View>
-        </TouchableWithoutFeedback>
-
-        {/* Quick reply chips */}
-        <View style={{ height: 44, marginBottom: 4 }}>
-          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
-            {['Flood help', 'Safe zone near me', 'Request rescue', 'Medical emergency'].map(chip => (
-              <TouchableOpacity key={chip} style={[styles.replyChip, { backgroundColor: tc.cardBg, borderColor: tc.cardBorder }]} onPress={() => setInput(chip)}>
-                <Text style={[styles.replyChipText, { color: tc.subText }]}>{chip}</Text>
-              </TouchableOpacity>
-            ))}
-          </ScrollView>
-        </View>
-
-        {/* Input bar */}
-        <View style={[styles.inputBar, { borderTopColor: tc.cardBorder }]}>
-          <TouchableOpacity style={[glassCard, { padding: 10, borderRadius: 16, backgroundColor: tc.cardBg, borderColor: tc.cardBorder }]}>
-            <Paperclip size={18} color={iconColor} />
-          </TouchableOpacity>
-          <TextInput
-            style={[styles.input, { color: inputColor, backgroundColor: inputBg, borderColor: inputBorder }]}
-            value={input}
-            onChangeText={setInput}
-            placeholder={t('chat_placeholder')}
-            placeholderTextColor={chatSubText}
-            onSubmitEditing={handleSend}
-            returnKeyType="send"
-            textAlign={lang !== 'en' ? 'right' : 'left'}
-          />
-          <TouchableOpacity onPress={handleSend} disabled={!input.trim()} style={[styles.sendBtn, !input.trim() && { opacity: 0.4 }]}>
-            <Send size={18} color="#fff" />
-          </TouchableOpacity>
-        </View>
-
-        {/* Dynamic Spacer for Floating Tab Bar to prevent overlap (highest point is bottom + 16 + 66 + 24 = bottom + 106; plus 10px margin = bottom + 116) */}
-        <View
-          style={{
-            height: keyboardVisible ? 8 : (116 + insets.bottom),
-            minHeight: keyboardVisible ? 8 : (116 + insets.bottom),
-            flexShrink: 0,
-          }}
-        />
       </View>
+
+      {/* HUD Bar */}
+      <View style={styles.hud}>
+        <View style={[styles.hudPill, { borderColor: `${severityColor}50`, backgroundColor: `${severityColor}12` }]}>
+          <ShieldAlert size={13} color={severityColor} />
+          <Text style={[styles.hudLabel, { color: tc.mutedText }]}>Severity</Text>
+          <Text style={[styles.hudValue, { color: severityColor }]}>{severity}</Text>
+        </View>
+        <View style={[styles.hudPill, { borderColor: tc.cardBorder, backgroundColor: tc.cardBg }]}>
+          <Zap size={13} color={colors.emergencyBlue} />
+          <Text style={[styles.hudLabel, { color: tc.mutedText }]}>Confidence</Text>
+          {/* CORRECTION 7: confidence is static */}
+          <Text style={[styles.hudValue, { color: colors.emergencyBlue }]}>94.2%</Text>
+        </View>
+      </View>
+
+      {/* Messages with tap-to-dismiss background touchable */}
+      <TouchableWithoutFeedback onPress={Keyboard.dismiss}>
+        <View style={{ flex: 1 }}>
+          <FlatList
+            ref={flatRef}
+            data={messages}
+            keyExtractor={m => m.id}
+            renderItem={renderMessage}
+            style={{ flex: 1 }}
+            contentContainerStyle={[styles.msgList]}
+            keyboardShouldPersistTaps="handled"
+            onContentSizeChange={() => flatRef.current?.scrollToEnd({ animated: true })}
+            onLayout={() => flatRef.current?.scrollToEnd({ animated: false })}
+            ListFooterComponent={isLoading ? (
+              <View style={styles.msgRowLeft}>
+                <View style={styles.avatarAI}><Bot size={16} color="#fff" /></View>
+                <View style={[styles.bubble, styles.bubbleAI, { flexDirection: 'row', gap: 4, paddingVertical: 14 }]}>
+                  {[dot1, dot2, dot3].map((d, i) => (
+                    <Animated.View key={i} style={[styles.typingDot, { transform: [{ translateY: d }], backgroundColor: severityColor }]} />
+                  ))}
+                </View>
+              </View>
+            ) : null}
+          />
+        </View>
+      </TouchableWithoutFeedback>
+
+      {/* Quick reply chips */}
+      <View style={{ height: 44, marginBottom: 4 }}>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingHorizontal: 16 }}>
+          {['Flood help', 'Safe zone near me', 'Request rescue', 'Medical emergency'].map(chip => (
+            <TouchableOpacity key={chip} style={[styles.replyChip, { backgroundColor: tc.cardBg, borderColor: tc.cardBorder }]} onPress={() => setInput(chip)}>
+              <Text style={[styles.replyChipText, { color: tc.subText }]}>{chip}</Text>
+            </TouchableOpacity>
+          ))}
+        </ScrollView>
+      </View>
+
+      {/* Input bar */}
+      <View style={[styles.inputBar, { borderTopColor: tc.cardBorder, paddingBottom: keyboardVisible ? 8 : (insets.bottom > 0 ? insets.bottom : 8) }]}>
+        <TouchableOpacity style={[glassCard, { padding: 10, borderRadius: 16, backgroundColor: tc.cardBg, borderColor: tc.cardBorder }]}>
+          <Paperclip size={18} color={iconColor} />
+        </TouchableOpacity>
+        <TextInput
+          style={[styles.input, { color: inputColor, backgroundColor: inputBg, borderColor: inputBorder }]}
+          value={input}
+          onChangeText={setInput}
+          placeholder={t('chat_placeholder')}
+          placeholderTextColor={chatSubText}
+          onSubmitEditing={handleSend}
+          returnKeyType="send"
+          textAlign={lang !== 'en' ? 'right' : 'left'}
+        />
+        <TouchableOpacity onPress={handleSend} disabled={!input.trim()} style={[styles.sendBtn, !input.trim() && { opacity: 0.4 }]}>
+          <Send size={18} color="#fff" />
+        </TouchableOpacity>
+      </View>
+      <View style={{ height: keyboardVisible ? 0 : (insets.bottom + 90) }} />
     </KeyboardAvoidingView>
   );
 }
@@ -243,7 +245,7 @@ const styles = StyleSheet.create({
   chipsRow: { maxHeight: 44, marginBottom: 4 },
   replyChip: { paddingHorizontal: 12, paddingVertical: 8, backgroundColor: 'rgba(255,255,255,0.07)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.12)', borderRadius: 999 },
   replyChipText: { fontFamily: 'Inter_400Regular', fontSize: 11, color: 'rgba(255,255,255,0.7)' },
-  msgList: { paddingHorizontal: 16, paddingVertical: 8, paddingBottom: 130 },
+  msgList: { paddingHorizontal: 16, paddingVertical: 8, paddingBottom: 20 },
   msgRow: { flexDirection: 'row', alignItems: 'flex-end', marginBottom: 16, gap: 8 },
   msgRowLeft: { justifyContent: 'flex-start' },
   msgRowRight: { justifyContent: 'flex-end' },

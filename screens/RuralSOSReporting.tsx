@@ -4,6 +4,7 @@ import {
 } from 'react-native';
 import * as ImagePicker from 'expo-image-picker';
 import { Audio } from 'expo-av';
+import * as Location from 'expo-location';
 import {
   Camera, Mic, MapPin, WifiOff, Send, Phone, CheckCircle2, AlertTriangle,
 } from 'lucide-react-native';
@@ -260,6 +261,22 @@ export default function RuralSOSReporting() {
     }
   }, [sent]);
 
+  useEffect(() => {
+    (async () => {
+      const { status } = await Location.requestForegroundPermissionsAsync();
+      if (status === 'granted') {
+        const loc = await Location.getCurrentPositionAsync({
+          accuracy: Location.Accuracy.High
+        });
+        setDetectedLocation(prev => ({
+          ...prev,
+          lat: loc.coords.latitude.toFixed(6),
+          lng: loc.coords.longitude.toFixed(6),
+        }));
+      }
+    })();
+  }, []);
+
   const handlePhoto = async () => {
     const result = await ImagePicker.launchCameraAsync({ quality: 0.7 });
     if (!result.canceled) setPhotoTaken(true);
@@ -268,26 +285,42 @@ export default function RuralSOSReporting() {
   const handleRecord = async () => {
     try {
       if (isRecording) {
-        await recording?.stopAndUnloadAsync();
-        setRecording(null);
         setIsRecording(false);
+        try {
+          await recording?.stopAndUnloadAsync();
+        } catch {}
+        await Audio.setAudioModeAsync({ allowsRecordingIOS: false });
+        setRecording(null);
       } else {
-        const permission = await Audio.requestPermissionsAsync();
-        if (permission.status !== 'granted') {
-          Alert.alert('Microphone Access Required', 'Please enable microphone access in your device settings to record emergency audio.');
+        const { status } = await Audio.requestPermissionsAsync();
+        if (status !== 'granted') {
+          Alert.alert(
+            'Microphone Permission Required',
+            'Go to Settings → Apps → CIRO AI → Permissions → Microphone and enable it.',
+            [
+              { text: 'Open Settings', onPress: () => Linking.openSettings() },
+              { text: 'Cancel', style: 'cancel' },
+            ]
+          );
           return;
         }
         await Audio.setAudioModeAsync({
           allowsRecordingIOS: true,
           playsInSilentModeIOS: true,
+          staysActiveInBackground: false,
+          shouldDuckAndroid: true,
         });
-        const { recording: rec } = await Audio.Recording.createAsync(Audio.RecordingOptionsPresets.HIGH_QUALITY);
+        const { recording: rec } = await Audio.Recording.createAsync(
+          Audio.RecordingOptionsPresets.HIGH_QUALITY
+        );
         setRecording(rec);
         setIsRecording(true);
       }
-    } catch (error) {
-      console.warn('Audio recording failed to initialize:', error);
-      Alert.alert('Microphone Error', 'Could not access device microphone or initialize voice capture. Please check permissions.');
+    } catch (error: any) {
+      setIsRecording(false);
+      setRecording(null);
+      console.warn('Recording error:', error);
+      Alert.alert('Recording Failed', `Could not start microphone: ${error?.message || 'Unknown error'}. Please restart the app and try again.`);
     }
   };
 

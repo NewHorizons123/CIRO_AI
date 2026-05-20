@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, ReactNode } from 'react';
+import React, { createContext, useContext, useState, ReactNode, useEffect } from 'react';
 import { I18nManager } from 'react-native';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 
 type Theme = 'dark' | 'light';
 type Language = 'en' | 'ur' | 'sd' | 'pa' | 'ps' | 'skr';
@@ -226,9 +227,23 @@ export function ThemeLanguageProvider({ children }: { children: ReactNode }) {
   const [theme, setTheme] = useState<Theme>('dark');
   const [lang, setLangState] = useState<Language>('en');
 
-  const toggleTheme = () => setTheme(prev => (prev === 'dark' ? 'light' : 'dark'));
+  useEffect(() => {
+    AsyncStorage.getItem('ciro_theme').then(v => {
+      if (v === 'dark' || v === 'light') setTheme(v as Theme);
+    });
+    AsyncStorage.getItem('ciro_lang').then(v => {
+      if (v) setLangState(v as Language);
+    });
+  }, []);
+
+  const toggleTheme = () => setTheme(prev => {
+    const next = prev === 'dark' ? 'light' : 'dark';
+    AsyncStorage.setItem('ciro_theme', next);
+    return next;
+  });
 
   const setLang = (l: Language) => {
+    AsyncStorage.setItem('ciro_lang', l);
     setLangState(l);
     // Set RTL for all local languages written in Arabic/Perso-Arabic script
     if (l !== 'en') {

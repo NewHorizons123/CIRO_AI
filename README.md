@@ -43,6 +43,21 @@ The CIRO AI demo simulates a localized disaster management and response grid und
 
 ---
 
+## 📶 Signal Sources Fused by CIRO
+
+CIRO fuses 4 live signal sources before running the multi-agent pipeline:
+
+| Source | Implementation | File |
+|--------|---------------|------|
+| Weather API | OpenWeatherMap — live rainfall (mm/hr), wind speed, cloud cover | services/api.ts → getWeatherAlert() |
+| YOLO Computer Vision | Gemini Vision API analyzes uploaded disaster images — returns severity, detected objects, flood type | services/gemini.ts → analyzeDisasterImage() |
+| Emergency Calls | User-adjustable emergency call count fed into orchestration pipeline | hooks/useOrchestrationEngine.ts |
+| Citizen SOS Reports | Rural SOS + Fire SOS forms with GPS coordinates, voice notes, and photo evidence | screens/RuralSOSReporting.tsx, FireSOSReporting.tsx |
+
+The Ingestion Agent fuses all 4 sources before the Severity Agent calculates a composite confidence score. When signals conflict (e.g. weather shows heavy rain but a field report says "water main burst, not flooding"), the Severity Agent flags confidence as LOW and halts resource dispatch pending field verification.
+
+---
+
 ## 🚀 3. Core Features
 
 *   **Multi-Agent Orchestration Engine**: Manages the collaborative reasoning process of 8 specialized AI agents powered by the Gemini SDK.

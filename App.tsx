@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { useFonts } from 'expo-font';
 import {
@@ -31,6 +32,22 @@ export default function App() {
   const [showSplash, setShowSplash] = useState(true);
   const [isLoggedIn, setIsLoggedIn] = useState(false);
   const [authView, setAuthView] = useState<'login' | 'signup'>('login');
+  
+  useEffect(() => {
+    AsyncStorage.getItem('ciro_auth').then(val => {
+      if (val === 'true') setIsLoggedIn(true);
+    });
+  }, []);
+
+  const handleLogin = () => {
+    AsyncStorage.setItem('ciro_auth', 'true');
+    setIsLoggedIn(true);
+  };
+
+  const handleLogout = () => {
+    AsyncStorage.removeItem('ciro_auth');
+    setIsLoggedIn(false);
+  };
   
   const [fontsLoaded, fontError] = useFonts({
     Orbitron_700Bold,
@@ -69,12 +86,12 @@ export default function App() {
             <StatusBar style="light" backgroundColor="transparent" translucent />
             {!isLoggedIn ? (
               authView === 'login' ? (
-                <LoginScreen onLogin={() => setIsLoggedIn(true)} navigation={authNavigation} />
+                <LoginScreen onLogin={handleLogin} navigation={authNavigation} />
               ) : (
-                <SignupScreen onLogin={() => setIsLoggedIn(true)} navigation={authNavigation} />
+                <SignupScreen onLogin={handleLogin} navigation={authNavigation} />
               )
             ) : (
-              <RootNavigator onLogout={() => setIsLoggedIn(false)} />
+              <RootNavigator onLogout={handleLogout} />
             )}
           </UserProvider>
         </ThemeLanguageProvider>

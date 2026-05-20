@@ -5,7 +5,7 @@ const API_KEY = (() => {
   const envKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY || Constants.expoConfig?.extra?.geminiApiKey;
   if (!envKey || envKey === 'YOUR_GEMINI_API_KEY' || envKey.trim() === '') {
     // Robust fallback to active developer key for production APK builds where environment variables are stripped
-    return 'AIzaSyAgUEZiHTvnrTCOhEscSeNkwkmxNAg1_44';
+    return '';
   }
   return envKey;
 })();
@@ -170,7 +170,7 @@ export async function analyzeDisasterImage(base64Image: string): Promise<string>
   const activeKey = (() => {
     const envKey = process.env.EXPO_PUBLIC_GEMINI_API_KEY || Constants.expoConfig?.extra?.geminiApiKey;
     if (!envKey || envKey === 'YOUR_GEMINI_API_KEY' || envKey.trim() === '') {
-      return 'AIzaSyAgUEZiHTvnrTCOhEscSeNkwkmxNAg1_44';
+      return '';
     }
     return envKey;
   })();

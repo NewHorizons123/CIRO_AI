@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform,
+  View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, Alert,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '../constants/colors';
@@ -10,6 +10,14 @@ import { Shield } from 'lucide-react-native';
 export default function LoginScreen({ onLogin, navigation }: any) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+
+  const handleLogin = () => {
+    if (!email.trim() || !password.trim()) {
+      Alert.alert('Missing fields', 'Please enter your email and password.');
+      return;
+    }
+    onLogin();
+  };
 
   return (
     <LinearGradient
@@ -52,7 +60,7 @@ export default function LoginScreen({ onLogin, navigation }: any) {
               secureTextEntry
             />
 
-            <TouchableOpacity style={styles.loginBtn} onPress={onLogin} activeOpacity={0.8}>
+            <TouchableOpacity style={styles.loginBtn} onPress={handleLogin} activeOpacity={0.8}>
               <Text style={styles.loginBtnText}>Login</Text>
             </TouchableOpacity>
           </View>

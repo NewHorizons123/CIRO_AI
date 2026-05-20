@@ -3,16 +3,6 @@
  * Preserved exactly from the web version
  */
 
-export enum Screen {
-  HOME = 'home',
-  AI_ASSISTANT = 'ai-assistant',
-  CRISIS_DETECTION = 'crisis-detection',
-  RURAL_SOS = 'rural-sos',
-  YOLO_DETECTION = 'yolo-detection',
-  MAP_COORDINATION = 'map-coordination',
-  ORCHESTRATION = 'orchestration',
-  COMMUNICATION = 'communication',
-}
 
 export type Severity = 'LOW' | 'MEDIUM' | 'HIGH' | 'CRITICAL';
 

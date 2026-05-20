@@ -1,8 +1,17 @@
 import { useState, useCallback } from 'react';
 
+export interface SignalInputs {
+  weatherSeverity: 'CLEAR' | 'MODERATE' | 'HEAVY' | 'EXTREME';
+  trafficCongestion: 'NORMAL' | 'MODERATE' | 'SEVERE' | 'GRIDLOCK';
+  emergencyCallCount: number;
+  citizenReports: number;
+  conflictingSignal?: boolean;
+}
+
 export interface SimulationMetrics {
   before: number;
   after: number;
+  note?: string;
 }
 
 export function useOrchestrationEngine() {
@@ -14,21 +23,31 @@ export function useOrchestrationEngine() {
   const runEmergencyPipeline = useCallback(async (
     text: string,
     coords: { lat: number; lng: number },
-    visionTags: string[]
+    visionTags: string[],
+    signals?: SignalInputs
   ) => {
     setIsProcessing(true);
     setAgentLogs([]);
     setActiveStep(0);
     setSimulationMetrics({ before: 0, after: 0 });
 
+    const { weatherSeverity = 'HEAVY', trafficCongestion = 'SEVERE', emergencyCallCount = 14, citizenReports = 23 } = signals || {};
+    const hasConflict = signals?.conflictingSignal ?? false;
+
     const pipelineSteps = [
-      { agent: 'Ingestion Agent', msg: `[INGESTION] Context text verified: "${text}". Coordinates locked at [${coords.lat}, ${coords.lng}].` },
-      { agent: 'Detection Agent', msg: `[DETECTION] Running YOLO tags scan: ${JSON.stringify(visionTags)}. Identified potential threats.` },
-      { agent: 'Severity Agent', msg: `[SEVERITY] Scanning incident risk. Threat levels assessed: CRITICAL. Flood zones verified.` },
-      { agent: 'Rural Rescue Agent', msg: `[RURAL RESCUE] Dispatch order processed. Routing rescue assets to Sukkur Sector coordinates.` },
-      { agent: 'Planning Agent', msg: `[PLANNING] Synthesizing multi-agent logistics. Satellite path outlines locked.` },
-      { agent: 'Notification Agent', msg: `[NOTIFICATION] Broadcast safety alerts sent in English and Urdu to local emergency circles.` },
-      { agent: 'Simulation Agent', msg: `[SIMULATION] Flood outcome forecast modeled: Damage risk reduced from 84% to 15%.` }
+      { agent: 'Ingestion Agent', msg: `[INGESTION] Fusing ${citizenReports} citizen SOS reports + ${emergencyCallCount} emergency calls. Weather API: ${weatherSeverity} rainfall. Coordinates locked at [${coords.lat}, ${coords.lng}].` },
+      { agent: 'Detection Agent', msg: `[DETECTION] YOLO scan tags: ${JSON.stringify(visionTags)}. Traffic API: ${trafficCongestion} congestion. Cross-referencing ${citizenReports} geo-tagged field reports.` },
+      { agent: 'Severity Agent', msg: hasConflict
+        ? `[SEVERITY] ⚠️ CONFLICTING SIGNALS DETECTED. Weather API: HEAVY rainfall. Field report #7: "water main burst, no flooding." Confidence score: 42%. Halting resource dispatch — initiating field verification protocol.`
+        : `[SEVERITY] Signal fusion complete. Weather: ${weatherSeverity}, Traffic: ${trafficCongestion}, Emergency calls: ${emergencyCallCount}. Composite severity: CRITICAL. Confidence: 91%.` },
+      { agent: 'Rural Rescue Agent', msg: hasConflict
+        ? `[RURAL RESCUE] ⏸ Dispatch PAUSED pending verification. Holding 8 rescue units at staging. Low-confidence signal flagged for manual escalation.`
+        : `[RURAL RESCUE] Dispatching rescue assets. Prioritizing ${Math.round(emergencyCallCount * 0.6)} high-density zones identified from call clustering.` },
+      { agent: 'Planning Agent', msg: `[PLANNING] Route optimization using live traffic data (${trafficCongestion} congestion). Satellite grid paths finalized.` },
+      { agent: 'Notification Agent', msg: hasConflict
+        ? `[NOTIFICATION] ⚠️ ALERT RETRACTED. Previous flood advisory withdrawn. Revised advisory issued: "Water main burst in G-10. No major flooding confirmed. Utility team dispatched." Apology notification sent.`
+        : `[NOTIFICATION] Alerts dispatched: ${citizenReports + emergencyCallCount} affected users. Weather advisory (${weatherSeverity}) pushed via SMS + WhatsApp in EN/UR.` },
+      { agent: 'Simulation Agent', msg: `[SIMULATION] Multi-signal model complete. Damage risk reduced from 84% to 15%. Weather+traffic fusion improved ETA by 23 minutes.` }
     ];
 
     try {
@@ -38,7 +57,7 @@ export function useOrchestrationEngine() {
         headers: {
           'Content-Type': 'application/json',
         },
-        body: JSON.stringify({ text, coords, visionTags }),
+        body: JSON.stringify({ text, coords, visionTags, signals: { weatherSeverity, trafficCongestion, emergencyCallCount, citizenReports, conflictingSignal: hasConflict } }),
       });
 
       if (response.ok) {
@@ -52,8 +71,9 @@ export function useOrchestrationEngine() {
           setAgentLogs(logsAccumulator);
           if (i === pipelineSteps.length - 1) {
             setSimulationMetrics({
-              before: data.metrics?.before || 84,
-              after: data.metrics?.after || 15
+              before: hasConflict ? 67 : (data.metrics?.before || 84),
+              after: hasConflict ? 58 : (data.metrics?.after || 15),
+              note: hasConflict ? 'after is higher than normal because resources were withheld for verification' : undefined
             });
           }
           await new Promise((resolve) => setTimeout(resolve, 1400));
@@ -71,7 +91,11 @@ export function useOrchestrationEngine() {
         logsAccumulator = [...logsAccumulator, pipelineSteps[i].msg];
         setAgentLogs(logsAccumulator);
         if (i === pipelineSteps.length - 1) {
-          setSimulationMetrics({ before: 84, after: 15 });
+          setSimulationMetrics({
+            before: hasConflict ? 67 : 84,
+            after: hasConflict ? 58 : 15,
+            note: hasConflict ? 'after is higher than normal because resources were withheld for verification' : undefined
+          });
         }
         await new Promise((resolve) => setTimeout(resolve, 1400));
       }

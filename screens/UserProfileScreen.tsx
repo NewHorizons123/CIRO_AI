@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   View, Text, TextInput, ScrollView, TouchableOpacity, StyleSheet,
   KeyboardAvoidingView, Platform, Keyboard, TouchableWithoutFeedback,
-  ActivityIndicator, Alert, Animated
+  ActivityIndicator, Alert, Animated, Linking
 } from 'react-native';
 import { Save, User, Activity, Users, Send, ShieldAlert, CheckCircle2 } from 'lucide-react-native';
 import { useUserContext } from '../contexts/UserContext';
@@ -55,7 +55,7 @@ export default function UserProfileScreen() {
 
   const handleNotifyFamily = () => {
     if (!form.contactName || !form.contactPhone) {
-      Alert.alert('No Contacts Found', 'Please add at least one emergency contact name and phone number first.');
+      Alert.alert('No Contact Saved', 'Please enter an emergency contact name and phone number above, then save your profile first.');
       return;
     }
 
@@ -69,10 +69,37 @@ export default function UserProfileScreen() {
       useNativeDriver: false,
     }).start();
 
-    // Step sequence simulations
     setTimeout(() => setNotifyStep(1), 1000);
     setTimeout(() => setNotifyStep(2), 2000);
     setTimeout(() => setNotifyStep(3), 3200);
+
+    // After animation completes, offer real contact action
+    setTimeout(() => {
+      const phone = form.contactPhone.replace(/\s/g, '');
+      const name = form.contactName;
+      const smsBody = `CIRO AI EMERGENCY ALERT: ${form.name || 'Your family member'} has triggered an SOS. Location: ${form.city || 'Unknown'}. Coordinates: ${coords.lat.toFixed(4)}, ${coords.lng.toFixed(4)}. Medical info: ${form.medicalConditions || 'None'}. Please respond immediately.`;
+
+      Alert.alert(
+        '✅ Alert Ready to Send',
+        `Contact ${name} at ${phone}. Choose how to reach them:`,
+        [
+          {
+            text: '📱 Send SMS',
+            onPress: () => {
+              const smsUrl = `sms:${phone}${Platform.OS === 'ios' ? '&' : '?'}body=${encodeURIComponent(smsBody)}`;
+              Linking.openURL(smsUrl).catch(() =>
+                Alert.alert('SMS Failed', 'Could not open SMS app. Try calling directly.')
+              );
+            },
+          },
+          {
+            text: '📞 Call Now',
+            onPress: () => Linking.openURL(`tel:${phone}`),
+          },
+          { text: 'Dismiss', style: 'cancel' },
+        ]
+      );
+    }, 3600);
   };
 
   const notifyProgressWidth = progressAnim.interpolate({

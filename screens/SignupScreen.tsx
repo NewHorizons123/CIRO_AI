@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import {
-  View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ScrollView,
+  View, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ScrollView, Alert,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { colors } from '../constants/colors';
@@ -12,6 +12,18 @@ export default function SignupScreen({ onLogin, navigation }: any) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+
+  const handleSignup = () => {
+    if (!name.trim() || !email.trim() || !password.trim()) {
+      Alert.alert('Missing fields', 'Please fill in all fields.');
+      return;
+    }
+    if (password !== confirmPassword) {
+      Alert.alert('Password mismatch', 'Passwords do not match.');
+      return;
+    }
+    onLogin();
+  };
 
   return (
     <LinearGradient
@@ -73,7 +85,7 @@ export default function SignupScreen({ onLogin, navigation }: any) {
               secureTextEntry
             />
 
-            <TouchableOpacity style={styles.signupBtn} onPress={onLogin} activeOpacity={0.8}>
+            <TouchableOpacity style={styles.signupBtn} onPress={handleSignup} activeOpacity={0.8}>
               <Text style={styles.signupBtnText}>Create Account</Text>
             </TouchableOpacity>
           </View>

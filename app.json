@@ -13,11 +13,11 @@
       "backgroundColor": "#0a0a0f"
     },
     "extra": {
-      "geminiApiKey": "AIzaSyAgUEZiHTvnrTCOhEscSeNkwkmxNAg1_44",
-      "googleMapsKey": "AIzaSyDhnXUJvBHmST0v0nWBzO1JXXC_k4-DFZY",
-      "weatherApiKey": "cc8f6fa435b74c5e108178cbc2584171",
+      "geminiApiKey": "",
+      "googleMapsKey": "",
+      "weatherApiKey": "",
       "eas": {
-        "projectId": "55e810ad-ab67-4c03-8a54-ffdb40070aa6"
+        "projectId": "6c60462d-c8c0-494c-9b7e-67ed9c69ced9"
       }
     },
     "ios": {
@@ -25,13 +25,14 @@
       "bundleIdentifier": "com.ciroai.hackathon",
       "infoPlist": {
         "NSCameraUsageDescription": "CIRO AI uses the camera for flood hazard detection.",
-        "NSMicrophoneUsageDescription": "CIRO AI uses the microphone for voice SOS reporting."
+        "NSMicrophoneUsageDescription": "CIRO AI uses the microphone for voice SOS reporting.",
+        "NSLocationWhenInUseUsageDescription": "CIRO AI uses your location to send accurate SOS coordinates and show rescue teams your position."
       }
     },
     "android": {
       "config": {
         "googleMaps": {
-          "apiKey": "AIzaSyDhnXUJvBHmST0v0nWBzO1JXXC_k4-DFZY"
+          "apiKey": ""
         }
       },
       "adaptiveIcon": {
@@ -42,7 +43,9 @@
       "permissions": [
         "android.permission.CAMERA",
         "android.permission.RECORD_AUDIO",
-        "android.permission.MODIFY_AUDIO_SETTINGS"
+        "android.permission.MODIFY_AUDIO_SETTINGS",
+        "android.permission.ACCESS_FINE_LOCATION",
+        "android.permission.ACCESS_COARSE_LOCATION"
       ]
     },
     "web": {
@@ -58,7 +61,9 @@
           "cameraPermission": "CIRO AI uses the camera for flood photo SOS reporting."
         }
       ],
-      "expo-font"
-    ]
+      "expo-font",
+      "expo-location"
+    ],
+    "owner": "muskaan_fayyaz"
   }
 }
