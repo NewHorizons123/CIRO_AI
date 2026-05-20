@@ -152,13 +152,11 @@ export default function AICrisisAssistant() {
   };
 
   return (
-    // ROOT = KeyboardAvoidingView — the single source of truth for keyboard handling
     <KeyboardAvoidingView
       style={{ flex: 1 }}
       behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
       keyboardVerticalOffset={Platform.OS === 'ios' ? 90 : 0}
     >
-      {/* Chat header */}
       <View style={[styles.chatHeader, { backgroundColor: headerBg, borderBottomColor: tc.cardBorder }]}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
           <View style={styles.botAvatar}><Bot size={22} color="#fff" /></View>
@@ -172,7 +170,6 @@ export default function AICrisisAssistant() {
         </View>
       </View>
 
-      {/* HUD Bar */}
       <View style={styles.hud}>
         <View style={[styles.hudPill, { borderColor: `${severityColor}50`, backgroundColor: `${severityColor}12` }]}>
           <ShieldAlert size={13} color={severityColor} />
@@ -186,7 +183,6 @@ export default function AICrisisAssistant() {
         </View>
       </View>
 
-      {/* Messages — flex:1 so it fills remaining space and compresses when keyboard opens */}
       <View style={{ flex: 1 }}>
         <FlatList
           ref={flatRef}
@@ -205,7 +201,6 @@ export default function AICrisisAssistant() {
             </Text>
           }
           ListHeaderComponent={
-            /* Quick reply chips rendered at top of list area */
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 8, paddingBottom: 8 }}>
               {['Flood help', 'Safe zone near me', 'Request rescue', 'Medical emergency'].map(chip => (
                 <TouchableOpacity key={chip} style={[styles.replyChip, { backgroundColor: tc.cardBg, borderColor: tc.cardBorder }]} onPress={() => setInput(chip)}>
@@ -227,7 +222,6 @@ export default function AICrisisAssistant() {
         />
       </View>
 
-      {/* Input bar — direct sibling to FlatList, NOT inside it, NOT absolutely positioned */}
       <View style={[styles.inputBar, {
         borderTopColor: tc.cardBorder,
         paddingBottom: Platform.OS === 'ios' ? insets.bottom + 10 : 16,
