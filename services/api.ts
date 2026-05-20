@@ -1,7 +1,7 @@
 import Constants from 'expo-constants';
 
-const WEATHER_KEY = Constants.expoConfig?.extra?.weatherApiKey ?? '';
-const MAPS_KEY = Constants.expoConfig?.extra?.googleMapsKey ?? '';
+const WEATHER_KEY = process.env.EXPO_PUBLIC_WEATHER_KEY || Constants.expoConfig?.extra?.weatherApiKey || '';
+const MAPS_KEY = process.env.EXPO_PUBLIC_GOOGLE_MAPS_KEY || Constants.expoConfig?.extra?.googleMapsKey || '';
 
 // Fetch weather alert with default parameters
 export async function getWeatherAlert(lat = 24.8607, lon = 67.0011) {

@@ -7,7 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import {
-  Shield, Bot, AlertTriangle, Radio, Camera,
+  Shield, Bot, AlertTriangle, Radio,
   Users, User, Cpu, Map as MapIcon, Menu, ChevronLeft,
   Sun, Moon, Globe, X, Check, Flame, HelpCircle,
 } from 'lucide-react-native';
@@ -172,7 +172,6 @@ export function MenuModal({ visible, onClose, onNavigate, currentRoute, onLogout
     { id: 'AIAssistant', label: t('ai_assistant'), Icon: Bot },
     { id: 'YOLODetection', label: t('crisis_analysis'), Icon: AlertTriangle },
     { id: 'RuralSOSReporting', label: t('rural_sos'), Icon: Radio },
-    { id: 'YOLODetection', label: t('live_detection'), Icon: Camera },
     { id: 'MapCoordination', label: t('rescue_map'), Icon: MapIcon },
     { id: 'MultiAgentOrchestration', label: t('ai_agents'), Icon: Cpu },
     { id: 'Communication', label: t('communication'), Icon: Users },
@@ -215,14 +214,15 @@ export function MenuModal({ visible, onClose, onNavigate, currentRoute, onLogout
               </TouchableOpacity>
             );
           })}
-          
-          <TouchableOpacity
-            style={[styles.menuItem, styles.menuItemInactive, { width: '100%', borderColor: colors.emergencyRed }]}
-            onPress={() => { onClose(); onLogout?.(); }}
-          >
-            <Text style={[styles.menuItemLabel, { color: colors.emergencyRed, fontWeight: 'bold' }]}>Logout</Text>
-          </TouchableOpacity>
         </ScrollView>
+
+        {/* Logout — full-width row outside the flex-wrap grid */}
+        <TouchableOpacity
+          style={[styles.logoutBtn]}
+          onPress={() => { onClose(); onLogout?.(); }}
+        >
+          <Text style={styles.logoutText}>Logout</Text>
+        </TouchableOpacity>
 
         <View style={styles.menuFooter}>
           <Text style={styles.menuFooterText}>CIRO-OS v1.0.4-PAK</Text>
@@ -334,6 +334,22 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontFamily: 'Inter_400Regular',
     textAlign: 'center',
+  },
+  logoutBtn: {
+    marginTop: 12,
+    marginHorizontal: 0,
+    paddingVertical: 14,
+    borderRadius: 16,
+    borderWidth: 1,
+    borderColor: colors.emergencyRed,
+    backgroundColor: 'rgba(255,59,59,0.08)',
+    alignItems: 'center',
+  },
+  logoutText: {
+    color: colors.emergencyRed,
+    fontFamily: 'Inter_400Regular',
+    fontSize: 14,
+    fontWeight: '700',
   },
   menuFooter: {
     marginTop: 'auto',

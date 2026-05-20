@@ -278,9 +278,9 @@ export default function MultiAgentOrchestration() {
           <Terminal size={14} color={colors.emergencyBlue} />
           <Text style={[styles.inputTitle, { color: tc.mutedText }]}>{LOCAL_TEXTS.incident_context[l]}</Text>
         </View>
-        <View>
+        <View style={{ backgroundColor: tc.cardBgDark, borderRadius: 16, borderWidth: 1, borderColor: tc.cardBorder, padding: 12 }}>
           <TextInput
-            style={[styles.textarea, { color: tc.text, backgroundColor: tc.cardBgDark, borderColor: tc.cardBorder, textAlign: l !== 'en' ? 'right' : 'left' }]}
+            style={[styles.textarea, { color: tc.text, borderWidth: 0, backgroundColor: 'transparent', padding: 0, textAlign: l !== 'en' ? 'right' : 'left' }]}
             value={incidentInput}
             onChangeText={setIncidentInput}
             placeholder={LOCAL_TEXTS.enter_crisis[l]}
@@ -288,17 +288,19 @@ export default function MultiAgentOrchestration() {
             multiline
             numberOfLines={4}
           />
-          <TouchableOpacity
-            style={[styles.sendBtn, isProcessing && { backgroundColor: '#374151' }]}
-            onPress={startPipeline}
-            disabled={isProcessing}
-          >
-            {isProcessing ? (
-              <Loader2 size={16} color="rgba(255,255,255,0.7)" style={styles.spinningLoader} />
-            ) : (
-              <Send size={16} color="#fff" />
-            )}
-          </TouchableOpacity>
+          <View style={{ alignSelf: 'flex-end', marginTop: 8 }}>
+            <TouchableOpacity
+              style={[styles.sendBtn, isProcessing && { backgroundColor: '#374151' }]}
+              onPress={startPipeline}
+              disabled={isProcessing}
+            >
+              {isProcessing ? (
+                <Loader2 size={16} color="rgba(255,255,255,0.7)" style={styles.spinningLoader} />
+              ) : (
+                <Send size={16} color="#fff" />
+              )}
+            </TouchableOpacity>
+          </View>
         </View>
       </View>
 
@@ -309,7 +311,7 @@ export default function MultiAgentOrchestration() {
         {/* Weather row */}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text style={{ color: tc.text, fontSize: 12, fontFamily: 'Inter_500Medium' }}>Weather Severity</Text>
-          <View style={{ flexDirection: 'row', gap: 6 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: 16, gap: 6, flexDirection: 'row' }}>
             {(['CLEAR','MODERATE','HEAVY','EXTREME'] as const).map(v => (
               <TouchableOpacity key={v} onPress={() => setWeatherSeverity(v)}
                 style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, borderWidth: 1,
@@ -318,13 +320,13 @@ export default function MultiAgentOrchestration() {
                 <Text style={{ fontSize: 9, fontFamily: 'Inter_400Regular', color: weatherSeverity === v ? (colors.emergencyBlue || '#007AFF') : tc.mutedText }}>{v}</Text>
               </TouchableOpacity>
             ))}
-          </View>
+          </ScrollView>
         </View>
 
         {/* Traffic row */}
         <View style={{ flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' }}>
           <Text style={{ color: tc.text, fontSize: 12, fontFamily: 'Inter_500Medium' }}>Traffic Status</Text>
-          <View style={{ flexDirection: 'row', gap: 6 }}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ paddingRight: 16, gap: 6, flexDirection: 'row' }}>
             {(['NORMAL','MODERATE','SEVERE','GRIDLOCK'] as const).map(v => (
               <TouchableOpacity key={v} onPress={() => setTrafficCongestion(v)}
                 style={{ paddingHorizontal: 8, paddingVertical: 3, borderRadius: 6, borderWidth: 1,
@@ -333,11 +335,11 @@ export default function MultiAgentOrchestration() {
                 <Text style={{ fontSize: 9, fontFamily: 'Inter_400Regular', color: trafficCongestion === v ? (colors.emergencyOrange || '#FF9500') : tc.mutedText }}>{v}</Text>
               </TouchableOpacity>
             ))}
-          </View>
+          </ScrollView>
         </View>
 
         {/* Counts row */}
-        <View style={{ flexDirection: 'row', justifyContent: 'space-between', gap: 12 }}>
+        <View style={{ flexDirection: 'row', gap: 12, alignItems: 'stretch' }}>
           <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', backgroundColor: tc.cardBgDark, borderRadius: 12, paddingHorizontal: 12, paddingVertical: 8, borderWidth: 1, borderColor: tc.cardBorder }}>
             <View>
               <Text style={{ fontSize: 14, fontWeight: 'bold', color: tc.text }}>{emergencyCallCount}</Text>
@@ -552,7 +554,7 @@ const styles = StyleSheet.create({
   inputCard: { padding: 18, borderRadius: 24 },
   inputTitle: { fontFamily: 'JetBrainsMono_400Regular', fontSize: 9, textTransform: 'uppercase', letterSpacing: 2 },
   textarea: { backgroundColor: 'rgba(0,0,0,0.4)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.06)', borderRadius: 16, padding: 14, fontFamily: 'JetBrainsMono_400Regular', fontSize: 12, minHeight: 80, textAlignVertical: 'top' },
-  sendBtn: { position: 'absolute', bottom: 8, right: 8, width: 36, height: 36, borderRadius: 10, backgroundColor: colors.emergencyBlue, alignItems: 'center', justifyContent: 'center' },
+  sendBtn: { width: 36, height: 36, borderRadius: 10, backgroundColor: colors.emergencyBlue, alignItems: 'center', justifyContent: 'center' },
   spinningLoader: { opacity: 0.8 },
   hubArea: { height: 200, alignItems: 'center', justifyContent: 'center' },
   concentricRing: { position: 'absolute', borderStyle: 'dashed' },

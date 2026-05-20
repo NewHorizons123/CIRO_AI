@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  View, TouchableOpacity, StyleSheet, Keyboard, Text, Alert,
+  View, TouchableOpacity, StyleSheet, Keyboard, Text, Alert, Platform,
 } from 'react-native';
 import { LinearGradient } from 'expo-linear-gradient';
 import { NavigationContainer, useNavigation } from '@react-navigation/native';
@@ -190,8 +190,14 @@ function AppInner({ onLogout }: { onLogout: () => void }) {
   const [resetTrigger, setResetTrigger] = useState(false);
 
   useEffect(() => {
-    const showSub = Keyboard.addListener('keyboardDidShow', () => setKeyboardVisible(true));
-    const hideSub = Keyboard.addListener('keyboardDidHide', () => setKeyboardVisible(false));
+    const showSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillShow' : 'keyboardDidShow',
+      () => setKeyboardVisible(true)
+    );
+    const hideSub = Keyboard.addListener(
+      Platform.OS === 'ios' ? 'keyboardWillHide' : 'keyboardDidHide',
+      () => setKeyboardVisible(false)
+    );
     return () => {
       showSub.remove();
       hideSub.remove();
@@ -208,7 +214,6 @@ function AppInner({ onLogout }: { onLogout: () => void }) {
   const TAB_SCREENS = [
     'HomeDashboard',
     'MapCoordination',
-    'AIAssistant',
     'Communication',
     'MultiAgentOrchestration',
   ];

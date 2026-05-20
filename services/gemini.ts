@@ -52,7 +52,7 @@ export const getGeminiResponse = async (prompt: string, systemInstruction?: stri
 
       if (!response.ok) {
         const errorText = await response.text();
-        if (response.status === 403 || errorText.includes('leak') || errorText.includes('Leaked') || API_KEY === 'AIzaSyDy831nJB5drtcxDo4voLZozR3Pm5wY33c') {
+        if (response.status === 403 || errorText.includes('leak') || errorText.includes('Leaked')) {
           throw new Error('LEAKED_KEY_ERROR');
         }
         throw new Error(`Gemini API returned status ${response.status}: ${errorText}`);
@@ -91,7 +91,7 @@ export const getGeminiResponse = async (prompt: string, systemInstruction?: stri
                       promptLower.includes('zakhmi') || promptLower.includes('rescue');
 
   let keyWarnHeader = "";
-  if (lastError?.message === 'LEAKED_KEY_ERROR' || API_KEY === 'AIzaSyDy831nJB5drtcxDo4voLZozR3Pm5wY33c') {
+  if (lastError?.message === 'LEAKED_KEY_ERROR') {
     keyWarnHeader = "⚠️ [CIRO API Blocked - Local Failback Active]\n";
   } else {
     keyWarnHeader = "⚡ [CIRO Local Offline Intelligence Active]\n";
@@ -222,7 +222,7 @@ Respond in this exact JSON format:
       
       if (!response.ok) {
         const errorText = await response.text();
-        if (response.status === 403 || errorText.includes('leak') || errorText.includes('Leaked') || activeKey === 'AIzaSyDy831nJB5drtcxDo4voLZozR3Pm5wY33c') {
+        if (response.status === 403 || errorText.includes('leak') || errorText.includes('Leaked')) {
           return JSON.stringify({
             severity: "CRITICAL",
             disasterType: "Gemini Key Deactivated",
