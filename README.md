@@ -485,3 +485,16 @@ Developed with passion by a dedicated engineering team for the **Google AI Seekh
 ## 🏛️ 21. Final Closing Section
 
 **CIRO AI** is designed as a humanitarian AI coordination prototype exploring how multi-agent orchestration systems can improve disaster intelligence, emergency communication, and adaptive rescue planning workflows in Pakistan. By bridging complex backend systems with highly accessible, localized mobile frontends, we aim to build a resilient grid for community safety during environmental crises. 🌊💚
+
+---
+
+## 🌟 Support & Sponsorship
+
+If you find **CIRO AI** helpful, please consider showing your support:
+
+*   **Star this repository** ⭐ to help others discover it.
+*   **Share the project** with fellow developers or friends.
+*   **Report bugs or request features** 🐛 by opening a [GitHub Issue](https://github.com/NewHorizons123/CIRO_AI/issues).
+*   **Buy Me a Coffee** ☕ to support ongoing development!
+
+<a href="https://buymeacoffee.com/afaqulislam" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" style="height: 45px !important;width: 162px !important;" ></a>
